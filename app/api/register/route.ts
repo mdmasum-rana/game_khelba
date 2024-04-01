@@ -1,0 +1,26 @@
+import { NextResponse } from "next/server";
+import prisma from "@/libs/prisma.db";
+
+
+export async function POST(request: Request) {
+  const body = await request.json();
+
+  const user = await prisma.user.create({
+    data: {
+      name: body.name,
+      email: body.email,
+      password: body.password,
+    },
+  });
+
+
+  return NextResponse.json(
+    {
+      success: true,
+      message: "User created successfully",
+      data: user,
+
+    },
+    { status: 201 }
+  );
+}
