@@ -1,12 +1,25 @@
 import { NextResponse } from "next/server";
 import prisma from "@/libs/prisma.db";
 import bcrypt from "bcrypt";
+import { headers } from "next/headers";
+import isVerified from "../register/verify.key";
 
 
 export async function POST(request: Request) {
 
+    const apiKey = headers().get("x-api-key") || "";
+
+    if(!isVerified(apiKey)) {
+        return NextResponse.json({
+            success: false,
+            message: "Invalid API key"
+        }, {
+            status: 401
+        });
+    }
+
     const body = await request.json();
-    const { email,username, password } = body;
+    const { email, username, password } = body;
 
     try {
 
