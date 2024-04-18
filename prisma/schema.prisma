@@ -27,25 +27,37 @@ model Account {
 }
 
 model User {
-    id            String    @id @default(auto()) @map("_id") @db.ObjectId
-    username      String    @unique
-    email         String    @unique
-    emailVerified DateTime?
+    id            String   @id @default(auto()) @map("_id") @db.ObjectId
+    username      String   @unique
+    email         String   @unique
+    emailVerified Boolean?
     image         String?
     password      String
-    createdAt     DateTime  @default(now())
-    updatedAt     DateTime  @updatedAt
-    accounts      Account[]
-    post          Post[]
+    balance       Int      @default(0)
+    win_balance   Int      @default(0)
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+
+    accounts   Account[]
+    statistics Statistics[]
+    transactions Transaction[]
 }
 
-model Post {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    title     String
-    content   String?
-    published Boolean  @default(true)
-    authorId  String   @db.ObjectId
-    author    User     @relation(fields: [authorId], references: [id])
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+model Statistics {
+    id         String  @id @default(auto()) @map("_id") @db.ObjectId
+    totalWin   Int     @default(0)
+    totalLose  Int     @default(0)
+    totalMatch Int     @default(0)
+    User       User?   @relation(fields: [userId], references: [id])
+    userId     String? @db.ObjectId
+}
+
+model Transaction {
+    id         String  @id @default(auto()) @map("_id") @db.ObjectId
+    amount     Int
+    type       String
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+    User       User?   @relation(fields: [userId], references: [id])
+    userId     String? @db.ObjectId
 }

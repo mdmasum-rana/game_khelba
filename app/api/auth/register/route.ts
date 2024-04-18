@@ -2,7 +2,7 @@ import prisma from "@/libs/prisma.db";
 import bcrypt from "bcrypt";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import isVerified from "./verify.key";
+import isVerified from "../../../../libs/verify.key";
 import { validateEmail, validatePassword, validateUsername } from "@/libs/validator.field";
 
 export async function POST(req: Request) {
