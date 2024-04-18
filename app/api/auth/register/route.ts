@@ -45,10 +45,20 @@ export async function POST(req: Request) {
         }
       },
     });
+
+    const statistics = await prisma.statistics.findMany({
+      where: {
+        userId: user.id
+      }
+    })
+
     return NextResponse.json({
       success: true,
       message: "User created successfully",
-      data: user,
+      data: {
+        user,
+        statistics
+      },
     },{status: 201});
 
   } catch (error) {
