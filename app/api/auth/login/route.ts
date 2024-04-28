@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/libs/prisma.db";
 import bcrypt from "bcrypt";
 import { headers } from "next/headers";
 import isVerified from "../../../../libs/verify.key";
 import jwt from "jsonwebtoken";
-export async function POST(request: Request) {
+export async function POST(request: Request, req: NextRequest) {
   const apiKey = headers().get("x-api-key") || "";
 
   if (!isVerified(apiKey)) {
@@ -63,6 +63,7 @@ export async function POST(request: Request) {
     }
 
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!);
+    req.cookies.set("jwt-token", token);
 
     return NextResponse.json(
       {
@@ -73,10 +74,7 @@ export async function POST(request: Request) {
       {
         status: 200,
       }
-    ).cookies.set("jwt", token, {
-      httpOnly: true,
-      sameSite: "strict",
-    });
+    );
   } catch (error: any) {
     return NextResponse.json(
       {
