@@ -80,6 +80,11 @@ export async function POST(request: Request, req: NextRequest) {
       },
       {
         status: 200,
+        headers: {
+          "Set-Cookie": `jwt-token=${token}; HttpOnly; SameSite=Strict; Max-Age=${
+            60 * 60 * 24 * 30
+          }; Path=/; Secure=${process.env.NODE_ENV === "production"}`,
+        },
       }
     );
   } catch (error) {
