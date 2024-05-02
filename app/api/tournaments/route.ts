@@ -84,5 +84,9 @@ export async function GET(request: NextRequest) {
       message: "Tournament not found",
     });
   }
-  return NextResponse.json(tournaments);
+  return NextResponse.json({
+    success: true,
+    message: "Tournament fetched successfully",
+    tournament: tournaments,
+  });
 }

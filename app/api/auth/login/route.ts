@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/libs/prisma.db";
 import bcrypt from "bcrypt";
 import { headers } from "next/headers";
-import { cookies } from "next/headers";
 import isVerified from "../../../../libs/verify.key";
 import jwt from "jsonwebtoken";
 export async function POST(request: Request, req: NextRequest) {
@@ -64,14 +63,6 @@ export async function POST(request: Request, req: NextRequest) {
     }
 
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!);
-    cookies().set("jwt-token", token, {
-      httpOnly: true,
-      sameSite: "strict",
-      maxAge: 60 * 60 * 24 * 30,
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-    });
-
     return NextResponse.json(
       {
         success: true,
