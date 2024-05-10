@@ -61,8 +61,9 @@ export async function POST(req: Request) {
         referralCode: referalCode,
         statistics: {
           create: {},
-        }
+        },
       },
+      
     });
 
     return NextResponse.json(

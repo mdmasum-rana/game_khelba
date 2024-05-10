@@ -62,6 +62,24 @@ export async function POST(request: Request, req: NextRequest) {
       );
     }
 
+    const userUpdate = await prisma.user.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        LoginHistory: {
+          create: [
+            {
+              ipAddress: req.ip!,
+            },
+          ],
+        },
+      },
+      include: {
+        LoginHistory: true,
+      },
+    });
+
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!);
     return NextResponse.json(
       {
