@@ -4,7 +4,8 @@ import bcrypt from "bcrypt";
 import { headers } from "next/headers";
 import isVerified from "../../../../libs/verify.key";
 import jwt from "jsonwebtoken";
-export async function POST(request: Request, req: NextRequest) {
+import { NextApiRequest } from "next";
+export async function POST(request: Request, req: NextApiRequest) {
   const apiKey = headers().get("x-api-key") || "";
 
   if (!isVerified(apiKey)) {
@@ -20,7 +21,7 @@ export async function POST(request: Request, req: NextRequest) {
   }
 
   const body = await request.json();
-  const { email, username, password } = body;
+  const { email, username, password, ipAddress } = body;
 
   try {
     const user = await prisma.user.findFirst({
@@ -62,6 +63,18 @@ export async function POST(request: Request, req: NextRequest) {
       );
     }
 
+    if (!ipAddress) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Missing IP address",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
     const userUpdate = await prisma.user.update({
       where: {
         id: user.id,
@@ -70,7 +83,7 @@ export async function POST(request: Request, req: NextRequest) {
         LoginHistory: {
           create: [
             {
-              ipAddress: req.ip!,
+              ipAddress: ipAddress!,
             },
           ],
         },
@@ -85,7 +98,7 @@ export async function POST(request: Request, req: NextRequest) {
       {
         success: true,
         message: "Login successful",
-        data: user,
+        data: userUpdate,
       },
       {
         status: 200,
