@@ -159,8 +159,9 @@ model Transaction {
 
 model LoginHistory {
     id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    ipAddress String
-    timestamp DateTime @default(now())
+    ip        String
+    device    String
+    timestamp DateTime? @default(now())
     userId    String   @db.ObjectId
     User      User     @relation(fields: [userId], references: [id])
 }

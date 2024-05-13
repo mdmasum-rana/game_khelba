@@ -5,6 +5,8 @@ import { headers } from "next/headers";
 import isVerified from "../../../../libs/verify.key";
 import jwt from "jsonwebtoken";
 import { NextApiRequest } from "next";
+import requestIp from "request-ip";
+
 export async function POST(request: Request, req: NextApiRequest) {
   const apiKey = headers().get("x-api-key") || "";
 
@@ -21,7 +23,7 @@ export async function POST(request: Request, req: NextApiRequest) {
   }
 
   const body = await request.json();
-  const { email, username, password, ipAddress } = body;
+  const { email, username, password, ip, device } = body;
 
   try {
     const user = await prisma.user.findFirst({
@@ -63,11 +65,11 @@ export async function POST(request: Request, req: NextApiRequest) {
       );
     }
 
-    if (!ipAddress) {
+    if (!ip || !device) {
       return NextResponse.json(
         {
           success: false,
-          message: "Missing IP address",
+          message: "Something went wrong",
         },
         {
           status: 400,
@@ -83,7 +85,8 @@ export async function POST(request: Request, req: NextApiRequest) {
         LoginHistory: {
           create: [
             {
-              ipAddress: ipAddress!,
+              ip: ip,
+              device: device,
             },
           ],
         },
