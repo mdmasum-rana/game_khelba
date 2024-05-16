@@ -2,14 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 
 import prisma from "@/libs/prisma.db";
 
+import { headers } from "next/headers";
+
+import isVerified from "@/libs/verify.key";
+
+import jwt from "jsonwebtoken";
+
 export async function GET(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams;
-  const id = searchParams.get("id");
+ 
+  const jwt_token = request.cookies.get("jwt-token")?.value;
+
+  const id = jwt.verify(jwt_token!, process.env.JWT_SECRET_KEY as string);
+
 
   if (id) {
     const user = await prisma.user.findUnique({
       where: {
-        id: id,
+        id: id.toString(),
       },
       include: {
         statistics: {
@@ -29,6 +38,7 @@ export async function GET(request: NextRequest) {
         },
       },
     });
+    
     return NextResponse.json({
       success: true,
       message: "Data fetched successfully",
