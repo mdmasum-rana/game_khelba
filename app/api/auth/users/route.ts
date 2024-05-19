@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
       include: {
         statistics: {
           include: {
-            Tournaments: {
+            tournaments: {
               include: {
                 teams: {
                   include: {

@@ -48,7 +48,7 @@ model User {
     Players            Players?       @relation(fields: [playerId], references: [id])
     playerId           String?        @db.ObjectId
     createdTournaments Tournaments[]
-    LoginHistory       LoginHistory[]
+    loginHistory       LoginHistory[]
     referredBy         Referral?      @relation("ReferralReferred", fields: [referredById], references: [id], onDelete: NoAction, onUpdate: NoAction)
     referredById       String?        @db.ObjectId
     referred           Referral[]     @relation("ReferralUser")
@@ -140,7 +140,7 @@ model Statistics {
     totalWin    Int           @default(0)
     totalLose   Int           @default(0)
     totalMatch  Int           @default(0)
-    Tournaments Tournaments[]
+    tournaments Tournaments[]
     user        User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId      String?       @db.ObjectId
 }
@@ -150,7 +150,7 @@ model Transaction {
     amount       Int
     type         String
     description  String?
-    isSuccessful Boolean? @default(false)
+    status       TransactionType? @default(PENDING)
     createdAt    DateTime @default(now())
     updatedAt    DateTime @updatedAt
     user         User?    @relation(fields: [userId], references: [id])
@@ -164,6 +164,12 @@ model LoginHistory {
     timestamp DateTime? @default(now())
     userId    String   @db.ObjectId
     User      User     @relation(fields: [userId], references: [id])
+}
+
+enum TransactionType {
+    PENDING
+    COMPLETED
+    FAILED
 }
 
 enum Type {
