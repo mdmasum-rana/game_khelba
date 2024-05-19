@@ -116,7 +116,7 @@ export async function DELETE(request: NextRequest) {
       include: {
         statistics: {
           include: {
-            Tournaments: {
+            tournaments: {
               include: {
                 teams: {
                   include: {
@@ -145,7 +145,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     const isJoined = user.statistics
-      .map((stat) => stat.Tournaments.map((tour) => tour.id))
+      .map((stat) => stat.tournaments.map((tour) => tour.id))
       .flat()
       .includes(id);
 
@@ -198,7 +198,7 @@ export async function DELETE(request: NextRequest) {
               id: user.statistics[0].id,
             },
             data: {
-              Tournaments: {
+              tournaments: {
                 delete: {
                   id: id,
                 },
