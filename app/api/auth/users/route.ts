@@ -33,8 +33,11 @@ export async function GET(request: NextRequest) {
                 winnersPrice: true,
               },
             },
+        
           },
         },
+        transactions: true,
+        loginHistory: true,
       },
     });
 
