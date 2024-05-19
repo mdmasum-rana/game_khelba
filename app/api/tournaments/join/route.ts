@@ -58,7 +58,7 @@ export async function POST(request: Request) {
       include: {
         statistics: {
           include: {
-            Tournaments: {
+            tournaments: {
               include: {
                 game: true,
                 teams: {
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
     }
 
     const isJoined = user.statistics
-      .map((stat) => stat.Tournaments)
+      .map((stat) => stat.tournaments)
       .flat()
       .some((t) => t.id === tournamentId);
 
@@ -149,7 +149,7 @@ export async function POST(request: Request) {
           update: {
             where: { id: user.statistics[0].id },
             data: {
-              Tournaments: {
+              tournaments: {
                 connect: {
                   id: tournamentId,
                 },
