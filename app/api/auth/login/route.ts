@@ -82,7 +82,7 @@ export async function POST(request: Request, req: NextApiRequest) {
         id: user.id,
       },
       data: {
-        LoginHistory: {
+        loginHistory: {
           create: [
             {
               ip: ip,
@@ -92,7 +92,7 @@ export async function POST(request: Request, req: NextApiRequest) {
         },
       },
       include: {
-        LoginHistory: true,
+        loginHistory: true,
       },
     });
 
