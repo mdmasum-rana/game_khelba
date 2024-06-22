@@ -30,6 +30,9 @@ export async function POST(request: Request) {
       entryFee,
       maxPlayers,
       type,
+      map,
+      platform,
+      version,
       matchType,
       status,
       ongoingAt,
@@ -140,13 +143,22 @@ export async function POST(request: Request) {
         entryFee: entryFee,
         maxPlayers: maxPlayers,
         type: type,
+        map : map,
+        platform: platform,
+        version: version,
         matchType: matchType,
         status: status,
         ongoingAt: ongoingAt,
         startAt: startAt,
-        creatorId: creatorId,
-        game: {
-          connect: gameId,
+        Game: {
+          connect: {
+            id: gameId,
+          }
+        },
+        Creator: {
+          connect: {
+            id: creatorId,
+          }
         },
         winnersPrice: {
           create: winnerPrices.map((winnerPrice: any) => ({
@@ -155,10 +167,9 @@ export async function POST(request: Request) {
           })),
         },
       },
-      include: {
-        game: true,
-        teams: true,
-      },
+      include :{
+        teams : true
+      }
     });
 
     const totalTeams =
@@ -194,6 +205,8 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    console.log((error as Error).message);
+    
     return NextResponse.json(
       {
         success: false,

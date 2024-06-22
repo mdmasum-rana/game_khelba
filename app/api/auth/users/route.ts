@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
                     players: true,
                   },
                 },
-                game: true,
+                Game: true,
                 winnersPrice: true,
               },
             },

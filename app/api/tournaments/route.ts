@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
             },
           },
         },
-        game: true,
+        Game: true,
         winnersPrice: true,
       },
     });
@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
           },
         },
       },
-      game: true,
+      Game: true,
       winnersPrice: true,
     },
   });

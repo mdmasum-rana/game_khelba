@@ -30,8 +30,8 @@ export async function GET(request: NextRequest) {
         });
     }
 
-    const game = prisma.game.findMany({
-        include : {
+    const game = await prisma.game.findMany({
+        include: {
             tournaments: true
         }
     });
