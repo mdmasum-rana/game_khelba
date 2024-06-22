@@ -33,6 +33,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  try {
+    
   if (recentlyStarted) {
     const tournaments = await prisma.tournaments.findMany({
       where: {
@@ -182,4 +184,11 @@ export async function GET(request: NextRequest) {
     message: "Tournament fetched successfully",
     tournament: tournaments,
   });
+  } catch (error) {
+    return NextResponse.json({
+      success: false,
+      message: (error as Error).message,
+      error: error,
+    })
+  }
 }
