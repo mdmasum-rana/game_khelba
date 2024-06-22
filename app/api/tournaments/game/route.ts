@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+
 import prisma from "@/libs/prisma.db";
 
 export async function GET(request: NextRequest) {
