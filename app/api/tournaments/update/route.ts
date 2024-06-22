@@ -45,7 +45,7 @@ export async function PUT(request: NextRequest) {
       status,
       ongoingAt,
       startAt,
-      game,
+      gameId,
     } = await request.json();
 
     if (maxPlayers < 2) {
@@ -126,7 +126,9 @@ export async function PUT(request: NextRequest) {
         status: status || undefined,
         ongoingAt: ongoingAt || undefined,
         startAt: startAt || undefined,
-        game: game || undefined,
+        Game: {
+          connect: gameId
+        },
       },
     });
 
