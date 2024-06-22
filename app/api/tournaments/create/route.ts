@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       status,
       ongoingAt,
       startAt,
-      game,
+      gameId,
     } = await request.json();
 
     if (!creatorId) {
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
       !maxPlayers ||
       !type ||
       !ongoingAt ||
-      !game
+      !gameId
     ) {
       return NextResponse.json(
         {
@@ -146,7 +146,7 @@ export async function POST(request: Request) {
         startAt: startAt,
         creatorId: creatorId,
         game: {
-          create: game,
+          connect: gameId,
         },
         winnersPrice: {
           create: winnerPrices.map((winnerPrice: any) => ({
