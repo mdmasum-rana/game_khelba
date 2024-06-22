@@ -58,7 +58,7 @@ export async function DELETE(request: NextRequest) {
             players: true,
           },
         },
-        game: true,
+        Game: true,
       },
     });
 
@@ -123,7 +123,7 @@ export async function DELETE(request: NextRequest) {
                     players: true,
                   },
                 },
-                game: true,
+                Game: true,
                 winnersPrice: true,
               },
             },
