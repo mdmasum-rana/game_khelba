@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       where: { id: tournamentId },
       include: {
         teams: { include: { players: true } },
-        game: true,
+        Game: true,
         winnersPrice: true,
       },
     });
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
           include: {
             tournaments: {
               include: {
-                game: true,
+                Game: true,
                 teams: {
                   include: {
                     players: true,
