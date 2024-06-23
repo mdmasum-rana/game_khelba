@@ -38,7 +38,7 @@ const TournamentCreate = () => {
     console.log(formData);
     // TODO
     // create tournament
-    fetch(baseUrl + "/api/tournaments/create", {
+    fetch(  "/api/tournaments/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
