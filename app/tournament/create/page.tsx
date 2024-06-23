@@ -38,7 +38,7 @@ const TournamentCreate = () => {
     console.log(formData);
     // TODO
     // create tournament
-    fetch(  "https://game-khelba.vercel.app/api/tournaments/create", {
+    fetch("https://game-khelba.vercel.app/api/tournaments/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -58,7 +58,9 @@ const TournamentCreate = () => {
       <input
         type="datetime-local"
         value={formData.startAt}
-        onChange={(e) => setFormData({ ...formData, startAt: e.target.value })}
+        onChange={(e) =>
+          setFormData({ ...formData, startAt: new Date(e.target.value) })
+        }
       />
       <button onClick={submit}>Create</button>
     </div>
