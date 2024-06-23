@@ -38,7 +38,7 @@ const TournamentCreate = () => {
     console.log(formData);
     // TODO
     // create tournament
-    fetch(  "/api/tournaments/create", {
+    fetch(  "https://game-khelba.vercel.app/api/tournaments/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
