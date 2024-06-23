@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { usePathname } from "next/navigation";
+import { format } from "date-fns";
 
 const TournamentCreate = () => {
   const pathname = usePathname();
@@ -59,7 +60,7 @@ const TournamentCreate = () => {
         type="datetime-local"
         value={formData.startAt}
         onChange={(e) =>
-          setFormData({ ...formData, startAt: new Date(e.target.value) })
+          setFormData({ ...formData, startAt: format(new Date(e.target.value), "yyyy-MM-dd'T'HH:mm") })
         }
       />
       <button onClick={submit}>Create</button>
