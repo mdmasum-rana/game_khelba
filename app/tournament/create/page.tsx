@@ -11,7 +11,7 @@ const TournamentCreate = () => {
     perKill: 15,
     entryFee: 30,
     maxPlayers: 4,
-    ongoingAt: "2024-04-28T11:42:02.386+00:00",
+    ongoingAt: new Date(),
     type: "DUO",
     winnerPrices: [
       {
@@ -27,7 +27,7 @@ const TournamentCreate = () => {
         amount: 60,
       },
     ],
-    gameId: "66773e223937aae4c99cbe1e",
+    gameId: "66773e463937aae4c99cbe1f",
   });
   const submit = () => {
     console.log(formData);
