@@ -1,7 +1,12 @@
 "use client";
 import { useState } from "react";
 
+import { usePathname } from "next/navigation";
+
 const TournamentCreate = () => {
+  const pathname = usePathname();
+
+  const baseUrl = pathname?.split("/")[1];
   const [formData, setFormData]: any = useState({
     title: "Pubg tournament | squad",
     rules: "No use geraned",
@@ -33,7 +38,7 @@ const TournamentCreate = () => {
     console.log(formData);
     // TODO
     // create tournament
-    fetch("http://localhost:3000/api/tournaments/create", {
+    fetch(baseUrl + "/api/tournaments/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
