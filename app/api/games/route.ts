@@ -5,6 +5,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const id = searchParams.get("id");
 
+  try {
     if (id){
         const game = await prisma.game.findUnique({
             where: {
@@ -40,4 +41,12 @@ export async function GET(request: NextRequest) {
         success: true,
         data: game
     });
+  } catch (error) {
+    return NextResponse.json({
+        success: false,
+        message:(error as Error).message
+    }, {
+        status: 500
+    });
+  }
 }
