@@ -27,7 +27,7 @@ const TournamentCreate = () => {
         amount: 60,
       },
     ],
-    gameId: "66769c45745a82a013307f75",
+    gameId: "66773e223937aae4c99cbe1e",
   });
   const submit = () => {
     console.log(formData);
@@ -38,7 +38,7 @@ const TournamentCreate = () => {
       headers: {
         "Content-Type": "application/json",
         "x-api-key": "qwer",
-        "x-creator-id": "66769ba74aab401fbb1c449e",
+        "x-creator-id": "66773d8b3937aae4c99cbe1c",
       },
       body: JSON.stringify(formData),
     })
