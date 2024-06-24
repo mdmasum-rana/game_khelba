@@ -60,7 +60,7 @@ const TournamentCreate = () => {
         type="datetime-local"
         value={formData.startAt}
         onChange={(e) =>
-          setFormData({ ...formData,startAt :  e.target.value})
+          setFormData({ ...formData,ongoingAt :  e.target.value})
         }
       />
       <button onClick={submit}>Create</button>
