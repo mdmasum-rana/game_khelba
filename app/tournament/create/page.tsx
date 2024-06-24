@@ -17,8 +17,7 @@ const TournamentCreate = () => {
     perKill: 15,
     entryFee: 30,
     maxPlayers: 4,
-    ongoingAt: new Date().toISOString,
-    startAt : new Date().toISOString,
+    startAt : new Date(),
     type: "DUO",
     winnerPrices: [
       {
