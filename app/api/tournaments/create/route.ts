@@ -148,8 +148,8 @@ export async function POST(request: Request) {
         version: version,
         matchType: matchType,
         status: status,
-        ongoingAt: ongoingAt,
-        startAt: startAt,
+        ongoingAt: new Date(ongoingAt),
+        startAt: new Date(startAt),
         Game: {
           connect: {
             id: gameId,
