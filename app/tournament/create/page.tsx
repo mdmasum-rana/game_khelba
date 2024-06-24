@@ -18,6 +18,7 @@ const TournamentCreate = () => {
     entryFee: 30,
     maxPlayers: 4,
     startAt : new Date(),
+    ongoingAt: new Date(),
     type: "DUO",
     winnerPrices: [
       {
@@ -60,7 +61,7 @@ const TournamentCreate = () => {
         type="datetime-local"
         value={formData.startAt}
         onChange={(e) =>
-          setFormData({ ...formData,ongoingAt :  e.target.value})
+          setFormData({ ...formData,startAt :  e.target.value})
         }
       />
       <button onClick={submit}>Create</button>
