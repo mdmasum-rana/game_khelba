@@ -34,6 +34,8 @@ export async function GET(request: NextRequest) {
     const game = await prisma.game.findMany({
         include: {
             tournaments: true
+        },orderBy: {
+            updatedAt: "desc"
         }
     });
 

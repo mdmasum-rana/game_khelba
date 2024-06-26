@@ -59,9 +59,10 @@ export async function POST(req: Request) {
         email,
         password: hashedPassword,
         referralCode: referalCode,
-        statistics: {
-          create: {},
-        },
+        statistics : {
+          create : {
+          }
+        }
       },
       
     });

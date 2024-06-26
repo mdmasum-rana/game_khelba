@@ -34,11 +34,128 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    
-  if (recentlyStarted) {
-    const tournaments = await prisma.tournaments.findMany({
+    if (recentlyStarted) {
+      const tournaments = await prisma.tournaments.findMany({
+        where: {
+          status: "ONGOING",
+        },
+        include: {
+          teams: {
+            include: {
+              players: {
+                include: {
+                  player: true,
+                },
+              },
+            },
+          },
+          game: true,
+          winnersPrize: true,
+        },
+
+        orderBy: {
+          startAt: "asc",
+        },
+
+        take: 1,
+      });
+
+      if (!tournaments) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Tournaments not found",
+          },
+          {
+            status: 404,
+          }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "Tournaments fetched successfully",
+        data: tournaments,
+      });
+    }
+
+    let where = {};
+
+    if (entryFeeRange) {
+      const [min, max] = entryFeeRange.split(",");
+      where = {
+        ...where,
+        entryFee: {
+          gte: parseInt(min),
+          lte: parseInt(max),
+        },
+      };
+    }
+
+    if (status) {
+      where = {
+        ...where,
+        status: status,
+      };
+    }
+
+    if (version) {
+      where = {
+        ...where,
+        version: version,
+      };
+    }
+
+    if (platform) {
+      where = {
+        ...where,
+        platform: platform,
+      };
+    }
+
+    if (matchType) {
+      where = {
+        ...where,
+        matchType: matchType,
+      };
+    }
+
+    if (type) {
+      where = {
+        ...where,
+        type: type,
+      };
+    }
+
+    if (!id) {
+      const tournaments = await prisma.tournaments.findMany({
+        where: where,
+        include: {
+          teams: {
+            include: {
+              players: {
+                include: {
+                  player: true,
+                },
+              },
+            },
+          },
+          game: true,
+          winnersPrize: true,
+        },
+        take: limit ? parseInt(limit) : undefined,
+      });
+
+      return NextResponse.json({
+        success: true,
+        message: "Tournaments fetched successfully",
+        data: tournaments,
+      });
+    }
+
+    const tournaments = await prisma.tournaments.findUnique({
       where: {
-        status: "ONGOING",
+        id: id,
       },
       include: {
         teams: {
@@ -50,145 +167,27 @@ export async function GET(request: NextRequest) {
             },
           },
         },
-        Game: true,
-        winnersPrice: true,
+        game: true,
+        winnersPrize: true,
       },
-
-      orderBy: {
-        startAt: "asc",
-      },
-
-      take: 1,
     });
 
     if (!tournaments) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Tournaments not found",
-        },
-        {
-          status: 404,
-        }
-      );
+      return NextResponse.json({
+        success: false,
+        message: "Tournament not found",
+      });
     }
-
     return NextResponse.json({
       success: true,
-      message: "Tournaments fetched successfully",
-      data: tournaments,
+      message: "Tournament fetched successfully",
+      tournament: tournaments,
     });
-  }
-
-  let where = {};
-
-  if (entryFeeRange) {
-    const [min, max] = entryFeeRange.split(",");
-    where = {
-      ...where,
-      entryFee: {
-        gte: parseInt(min),
-        lte: parseInt(max),
-      },
-    };
-  }
-
-  if (status) {
-    where = {
-      ...where,
-      status: status,
-    };
-  }
-
-  if (version) {
-    where = {
-      ...where,
-      version: version,
-    };
-  }
-
-  if (platform) {
-    where = {
-      ...where,
-      platform: platform,
-    };
-  }
-
-  if (matchType) {
-    where = {
-      ...where,
-      matchType: matchType,
-    };
-  }
-
-  if (type) {
-    where = {
-      ...where,
-      type: type,
-    };
-  }
-
-  if (!id) {
-    const tournaments = await prisma.tournaments.findMany({
-      where: where,
-      include: {
-        teams: {
-          include: {
-            players: {
-              include: {
-                player: true,
-              },
-            },
-          },
-        },
-        Game: true,
-        winnersPrice: true,
-      },
-      take: limit ? parseInt(limit) : undefined,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: "Tournaments fetched successfully",
-      data: tournaments,
-    });
-  }
-
-  const tournaments = await prisma.tournaments.findUnique({
-    where: {
-      id: id,
-    },
-    include: {
-      teams: {
-        include: {
-          players: {
-            include: {
-              player: true,
-            },
-          },
-        },
-      },
-      Game: true,
-      winnersPrice: true,
-    },
-  });
-
-  if (!tournaments) {
-    return NextResponse.json({
-      success: false,
-      message: "Tournament not found",
-    });
-  }
-  return NextResponse.json({
-    success: true,
-    message: "Tournament fetched successfully",
-    tournament: tournaments,
-  });
   } catch (error) {
     return NextResponse.json({
       success: false,
       message: (error as Error).message,
       error: error,
-    })
+    });
   }
 }

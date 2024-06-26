@@ -126,7 +126,7 @@ export async function PUT(request: NextRequest) {
         status: status || undefined,
         ongoingAt: ongoingAt || undefined,
         startAt: startAt || undefined,
-        Game: {
+        game: {
           connect: gameId
         },
       },

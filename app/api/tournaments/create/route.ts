@@ -150,17 +150,17 @@ export async function POST(request: Request) {
         status: status,
         ongoingAt: new Date(ongoingAt),
         startAt: new Date(startAt),
-        Game: {
+        game: {
           connect: {
             id: gameId,
           }
         },
-        Creator: {
+        creator: {
           connect: {
             id: creatorId,
           }
         },
-        winnersPrice: {
+        winnersPrize: {
           create: winnerPrices.map((winnerPrice: any) => ({
             position: winnerPrice.position,
             price: winnerPrice.amount,
@@ -184,7 +184,7 @@ export async function POST(request: Request) {
         prisma.teams.create({
           data: {
             position: i + 1,
-            Tournament: {
+            tournaments: {
               connect: {
                 id: tournament.id,
               },

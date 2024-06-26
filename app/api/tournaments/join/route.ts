@@ -38,8 +38,8 @@ export async function POST(request: Request) {
       where: { id: tournamentId },
       include: {
         teams: { include: { players: true } },
-        Game: true,
-        winnersPrice: true,
+        game: true,
+        winnersPrize: true,
       },
     });
 
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
           include: {
             tournaments: {
               include: {
-                Game: true,
+                game: true,
                 teams: {
                   include: {
                     players: true,
@@ -90,8 +90,7 @@ export async function POST(request: Request) {
       });
     }
 
-    const isJoined = user.statistics
-      .map((stat) => stat.tournaments)
+    const isJoined = user.statistics?.tournaments
       .flat()
       .some((t) => t.id === tournamentId);
 
@@ -102,24 +101,12 @@ export async function POST(request: Request) {
       });
     }
 
-    let type =
-      tournament.type === "SQUAD"
-        ? 4
-        : tournament.type === "DUO"
-        ? 2
-        : tournament.type === "SOLO"
-        ? 1
-        : 0;
+    const teamSize =
+      tournament.type === "SQUAD" ? 4 : tournament.type === "DUO" ? 2 : 1;
 
     let assignedTeam = tournament.teams.find(
-      (team) => team.players.length === 0
+      (team) => team.players.length < teamSize
     );
-
-    if (!assignedTeam) {
-      assignedTeam = tournament.teams.find(
-        (team) => team.players.length < type
-      );
-    }
 
     if (!assignedTeam) {
       return NextResponse.json({
@@ -128,37 +115,45 @@ export async function POST(request: Request) {
       });
     }
 
-    await prisma.players.create({
+    const player = await prisma.players.create({
       data: {
         position: assignedTeam.players.length + 1,
         teamId: assignedTeam.id,
         kills: 0,
         uid: uid,
-        player: {
-          connect: {
-            id: userId,
-          },
+      },
+    });
+
+    await prisma.teams.update({
+      where: { id: assignedTeam.id },
+      data: {
+        players: {
+          connect: { id: player.id },
         },
       },
     });
 
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        statistics: {
-          update: {
-            where: { id: user.statistics[0].id },
-            data: {
-              tournaments: {
-                connect: {
-                  id: tournamentId,
-                },
-              },
-            },
+    if (user.statistics) {
+      await prisma.statistics.update({
+        where: { id: user.statistics.id },
+        data: {
+          tournaments: {
+            connect: { id: tournamentId },
           },
         },
-      },
-    });
+      });
+    } else {
+      await prisma.statistics.create({
+        data: {
+          user: {
+            connect: { id: userId },
+          },
+          tournaments: {
+            connect: { id: tournamentId },
+          },
+        },
+      });
+    }
 
     return NextResponse.json(
       {

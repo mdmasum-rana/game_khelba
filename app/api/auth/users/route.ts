@@ -29,25 +29,63 @@ export async function GET(request: NextRequest) {
                     players: true,
                   },
                 },
-                Game: true,
-                winnersPrice: true,
+                game: true,
+                winnersPrize: true,
+                creator: true,
               },
+            
             },
         
           },
         },
+        referred : true,
+        referredBy : true,
         transactions: true,
         loginHistory: true,
+        players: true,
       },
     });
 
     return NextResponse.json({
       success: true,
       message: "Data fetched successfully",
-      user: user,
+      data: user,
     });
   }
 
-  const users = await prisma.user.findMany();
-  return NextResponse.json(users);
+  const users = await prisma.user.findMany({
+    include: {
+      statistics: {
+        include: {
+          tournaments: {
+            include: {
+              teams: {
+                include: {
+                  players: true,
+                },
+              },
+              game: true,
+              winnersPrize: true,
+              creator: true,
+            },
+          
+          },
+      
+        },
+      },
+      referred : true,
+      referredBy : true,
+      transactions: true,
+      loginHistory: true,
+      createdTournaments: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    }
+  });
+  return NextResponse.json({
+    success: true,
+    message: "Data fetched successfully",
+    data: users,
+  });
 }

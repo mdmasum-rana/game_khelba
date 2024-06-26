@@ -141,14 +141,10 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const deletedTournament = await prisma.tournaments.delete({
+    await prisma.tournaments.delete({
       where: {
         id: id,
-      },
-      include: {
-        teams: true,
-        winnersPrice: true,
-      },
+      }
     });
 
     return NextResponse.json(

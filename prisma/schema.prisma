@@ -21,7 +21,7 @@ model Account {
     id_token          String? @db.String
     session_state     String?
 
-    User User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     @@unique([provider, providerAccountId])
 }
@@ -43,15 +43,15 @@ model User {
     updatedAt          DateTime       @updatedAt
     role               Role           @default(USER)
     accounts           Account[]
-    statistics         Statistics[]
+    statistics         Statistics?    @relation(fields: [statisticsId], references: [id])
     transactions       Transaction[]
-    Players            Players?       @relation(fields: [playerId], references: [id])
-    playerId           String?        @db.ObjectId
     createdTournaments Tournaments[]
     loginHistory       LoginHistory[]
     referredBy         Referral?      @relation("ReferralReferred", fields: [referredById], references: [id], onDelete: NoAction, onUpdate: NoAction)
     referredById       String?        @db.ObjectId
     referred           Referral[]     @relation("ReferralUser")
+    players            Players[]
+    statisticsId       String?        @db.ObjectId
 }
 
 model Referral {
@@ -66,39 +66,40 @@ model Referral {
 }
 
 model Tournaments {
-    id           String         @id @default(auto()) @map("_id") @db.ObjectId
-    title        String
-    description  String
-    banner       String
-    rules        Json
-    prizePool    Int            @default(0)
-    winnersPrice WinnersPrice[]
-    perKill      Int            @default(0)
-    entryFee     Int            @default(0)
-    maxPlayers   Int            @default(1)
-    type         Type           @default(SOLO)
-    map          String?
-    platform     Platform       @default(MOBILE)
-    version      Version?       @default(TPP)
-    streamURL    String?
-    matchType    MatchType?     @default(PAID)
-    status       Status?        @default(UPCOMING)
-    ongoingAt    DateTime?
-    startAt      DateTime?
+    id          String @id @default(auto()) @map("_id") @db.ObjectId
+    title       String
+    description String
+    banner      String
+    rules       Json
+    prizePool   Int    @default(0)
 
-    teams Teams[]
+    perKill    Int        @default(0)
+    entryFee   Int        @default(0)
+    maxPlayers Int        @default(1)
+    type       Type       @default(SOLO)
+    map        String?
+    platform   Platform   @default(MOBILE)
+    version    Version?   @default(TPP)
+    streamURL  String?
+    matchType  MatchType? @default(PAID)
+    status     Status?    @default(UPCOMING)
+    ongoingAt  DateTime?
+    startAt    DateTime?
 
+    teams        Teams[]
+    winnersPrize WinnersPrize[]
+    
     roomId       String?
     roomPassword String?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    Statistics   Statistics? @relation(fields: [statisticsId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+    statistics   Statistics? @relation(fields: [statisticsId], references: [id], onDelete: NoAction, onUpdate: NoAction)
     statisticsId String?     @db.ObjectId
-    Creator      User?       @relation(fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+    creator      User?       @relation(fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
     creatorId    String?     @db.ObjectId
-    Game         Game?       @relation(fields: [gameId], references: [id])
+    game         Game?       @relation(fields: [gameId], references: [id])
     gameId       String?     @db.ObjectId
 }
 
@@ -106,30 +107,37 @@ model Teams {
     id            String       @id @default(auto()) @map("_id") @db.ObjectId
     position      Int?
     players       Players[]
-    Tournament    Tournaments? @relation(fields: [tournamentsId], references: [id])
+    tournaments   Tournaments? @relation(fields: [tournamentsId], references: [id])
     tournamentsId String?      @db.ObjectId
+    createdAt     DateTime     @default(now())
+    updatedAt     DateTime     @updatedAt
 }
 
 model Players {
     id       String  @id @default(auto()) @map("_id") @db.ObjectId
     position Int?    @default(0)
     kills    Int?    @default(0)
-    uid      String
+    uid      String?
     username String?
-    player   User[]
-    Teams    Teams?  @relation(fields: [teamId], references: [id])
+    player   User?   @relation(fields: [playerId], references: [id])
+    playerId String? @db.ObjectId
+    teams    Teams?  @relation(fields: [teamId], references: [id])
     teamId   String? @db.ObjectId
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model Game {
-    id    String @id @default(auto()) @map("_id") @db.ObjectId
-    name  String
-    image String
-
+    id          String        @id @default(auto()) @map("_id") @db.ObjectId
+    name        String
+    image       String
+    description String
+    createdAt   DateTime      @default(now())
+    updatedAt   DateTime      @updatedAt
     tournaments Tournaments[]
 }
 
-model WinnersPrice {
+model WinnersPrize {
     id            String       @id @default(auto()) @map("_id") @db.ObjectId
     position      Int
     price         Int
@@ -143,8 +151,7 @@ model Statistics {
     totalLose   Int           @default(0)
     totalMatch  Int           @default(0)
     tournaments Tournaments[]
-    user        User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
-    userId      String?       @db.ObjectId
+    user        User[]
 }
 
 model Transaction {
@@ -165,7 +172,7 @@ model LoginHistory {
     device    String
     timestamp DateTime? @default(now())
     userId    String?   @db.ObjectId
-    User      User?     @relation(fields: [userId], references: [id])
+    user      User?     @relation(fields: [userId], references: [id])
 }
 
 enum Version {
