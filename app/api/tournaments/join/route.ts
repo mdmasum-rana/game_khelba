@@ -115,21 +115,13 @@ export async function POST(request: Request) {
       });
     }
 
-    const player = await prisma.players.create({
+    await prisma.players.create({
       data: {
         position: assignedTeam.players.length + 1,
         teamId: assignedTeam.id,
         kills: 0,
         uid: uid,
-      },
-    });
-
-    await prisma.teams.update({
-      where: { id: assignedTeam.id },
-      data: {
-        players: {
-          connect: { id: player.id },
-        },
+        playerId: user.id,
       },
     });
 
