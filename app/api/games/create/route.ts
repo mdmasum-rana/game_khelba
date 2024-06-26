@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, image } = await request.json();
+    const { name, image, description } = await request.json();
 
     if (!name || !image) {
       return NextResponse.json(
@@ -52,6 +52,7 @@ export async function POST(request: Request) {
       data: {
         name,
         image,
+        description
       },
     });
 
