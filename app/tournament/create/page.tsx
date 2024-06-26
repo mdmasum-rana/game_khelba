@@ -34,7 +34,7 @@ const TournamentCreate = () => {
         amount: 60,
       },
     ],
-    gameId: "66773e463937aae4c99cbe1f",
+    gameId: "667c5721f19d624ef7ce4ee1",
   });
   const submit = () => {
     console.log(formData);
