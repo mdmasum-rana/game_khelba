@@ -45,7 +45,7 @@ const TournamentCreate = () => {
       headers: {
         "Content-Type": "application/json",
         "x-api-key": "qwer",
-        "x-creator-id": "66773d8b3937aae4c99cbe1c",
+        "x-creator-id": "667c5637d6f2cb666eabc06e",
       },
       body: JSON.stringify(formData),
     })
