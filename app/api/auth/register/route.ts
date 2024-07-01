@@ -80,16 +80,32 @@ export async function POST(req: Request) {
         email,
         password: hashedPassword,
         referralCode: referalCode,
-        referredBy: {
-          connect: {
-            id: referredById,
-          },
-        },
         statistics: {
           create: {},
         },
       },
     });
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Failed to create user",
+        },
+        { status: 500 }
+      );
+    }
+
+    if (referredById) {
+      await prisma.user.update({
+        where: {
+          id: user.id,
+        },
+        data: {
+          referralCode: referalCode,
+        },
+      });
+    }
 
     return NextResponse.json(
       {
@@ -119,6 +135,8 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    console.log((error as Error).message);
 
     return NextResponse.json(
       {
