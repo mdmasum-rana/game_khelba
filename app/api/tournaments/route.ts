@@ -181,7 +181,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: "Tournament fetched successfully",
-      tournament: tournaments,
+      data: tournaments,
     });
   } catch (error) {
     return NextResponse.json({

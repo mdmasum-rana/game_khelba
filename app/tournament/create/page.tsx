@@ -17,7 +17,7 @@ const TournamentCreate = () => {
     perKill: 15,
     entryFee: 30,
     maxPlayers: 4,
-    startAt : new Date(),
+    startAt: new Date(),
     ongoingAt: new Date(),
     type: "DUO",
     winnerPrices: [
@@ -45,7 +45,7 @@ const TournamentCreate = () => {
       headers: {
         "Content-Type": "application/json",
         "x-api-key": "qwer",
-        "x-creator-id": "667c5637d6f2cb666eabc06e",
+        "x-creator-id": formData.creatorId,
       },
       body: JSON.stringify(formData),
     })
@@ -54,16 +54,113 @@ const TournamentCreate = () => {
         console.log(data);
       });
   };
+
+  const handleFormChange = (e: any) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
   return (
-    <div>
+    <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
       <h1>Tournament Create</h1>
-      <input
-        type="datetime-local"
-        value={formData.startAt}
-        onChange={(e) =>
-          setFormData({ ...formData,startAt :  e.target.value})
-        }
-      />
+      <form className="space-y-6" action="#" method="POST">
+        <input
+          type="text"
+          name="title"
+          id="title"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="text"
+          name="description"
+          id="description"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="url"
+          name="banner"
+          id="banner"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="number"
+          name="prizePool"
+          id="prizePool"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="number"
+          name="perKill"
+          id="perKill"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="number"
+          name="entryFee"
+          id="entryFee"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="number"
+          name="maxPlayers"
+          id="maxPlayers"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="text"
+          name="type"
+          id="type"
+          onChange={(e) => handleFormChange(e)}
+        />
+
+        <input
+          type="text"
+          name="map"
+          id="map"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="text"
+          name="platform"
+          id="platform"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="text"
+          name="version"
+          id="version"
+          onChange={(e) => handleFormChange(e)}
+        />
+        <input
+          type="text"
+          name="matchType"
+          id="matchType"
+          onChange={(e) => handleFormChange(e)}
+        />
+
+        <input
+          type="datetime-local"
+          value={formData.startAt}
+          onChange={(e) =>
+            setFormData({ ...formData, startAt: e.target.value })
+          }
+        />
+
+        <input
+          type="text"
+          name="creatorId"
+          id="creatorId"
+          onChange={(e) => handleFormChange(e)}
+        />
+
+        <input
+          type="text"
+          name="gameId"
+          id="gameId"
+          onChange={(e) => handleFormChange(e)}
+        />
+
+        <button onClick={submit}>Create</button>
+      </form>
+
       <button onClick={submit}>Create</button>
     </div>
   );

@@ -9,10 +9,21 @@ import isVerified from "@/libs/verify.key";
 import jwt from "jsonwebtoken";
 
 export async function GET(request: NextRequest) {
+  const apiKey = headers().get("x-api-key") || "";
+
+  if (!isVerified(apiKey)) {
+    return NextResponse.json({
+      success: false,
+      message: "Invalid API key",
+    });
+  }
 
   const jwt_token = headers().get("jwt-token");
 
-  const { userId } : any = jwt.verify(jwt_token!, process.env.JWT_SECRET as string);
+  const { userId }: any = jwt.verify(
+    jwt_token!,
+    process.env.JWT_SECRET as string
+  );
 
   if (userId) {
     const user = await prisma.user.findUnique({
@@ -33,15 +44,14 @@ export async function GET(request: NextRequest) {
                 winnersPrize: true,
                 creator: true,
               },
-            
             },
-        
+            deposit: true,
+            loginHistory: true,
+            referred: true,
+            transaction: true,
           },
         },
-        referred : true,
-        referredBy : true,
-        transactions: true,
-        loginHistory: true,
+        referredBy: true,
         players: true,
       },
     });
@@ -68,20 +78,19 @@ export async function GET(request: NextRequest) {
               winnersPrize: true,
               creator: true,
             },
-          
           },
-      
+          deposit: true,
+          loginHistory: true,
+          referred: true,
+          transaction: true,
         },
       },
-      referred : true,
-      referredBy : true,
-      transactions: true,
-      loginHistory: true,
+      referredBy: true,
       createdTournaments: true,
     },
     orderBy: {
       createdAt: "desc",
-    }
+    },
   });
   return NextResponse.json({
     success: true,

@@ -55,22 +55,7 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: {
-        statistics: {
-          include: {
-            tournaments: {
-              include: {
-                game: true,
-                teams: {
-                  include: {
-                    players: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
+      include: { statistics: { include: { tournaments: true } } },
     });
 
     if (!user) {
@@ -87,6 +72,36 @@ export async function POST(request: Request) {
       return NextResponse.json({
         success: false,
         message: "Please verify your email first",
+      });
+    }
+
+    if (user.balance == null) {
+      return NextResponse.json({
+        success: false,
+        message: "Please top up your account first",
+      });
+    }
+
+    if (user.balance < tournament.entryFee) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Insufficient balance",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    const isAnotherTournamentJoined = user.statistics?.tournaments.some(
+      (t) => t.status === "ONGOING"
+    );
+
+    if (isAnotherTournamentJoined) {
+      return NextResponse.json({
+        success: false,
+        message: "You already joined another tournament",
       });
     }
 
@@ -147,11 +162,35 @@ export async function POST(request: Request) {
       });
     }
 
+    const balance = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        balance: {
+          decrement: tournament.entryFee,
+        },
+        turnover: {
+          decrement:
+            user.turnover == null
+              ? 0
+              : user.turnover < tournament.entryFee
+              ? 0
+              : tournament.entryFee,
+        },
+      },
+    });
+
+    if (!balance) {
+      return NextResponse.json({
+        success: false,
+        message: "Something went wrong",
+      });
+    }
+
     return NextResponse.json(
       {
         success: true,
         message: "Joined successfully",
-        tournament: tournament,
+        data: tournament,
       },
       {
         status: 200,

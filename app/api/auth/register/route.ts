@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { username, email, password } = await req.json();
+  const { username, email, password, referredBy } = await req.json();
 
   if (!username || !email || !password) {
     return NextResponse.json(
@@ -53,27 +53,49 @@ export async function POST(req: Request) {
     const hashedPassword = await bcrypt.hash(password, 10);
     const referalCode = generateReferralCode();
 
+    let referredById: any = null;
+    if (referredBy) {
+      let referredByUser = await prisma.user.findUnique({
+        where: {
+          referralCode: referredBy,
+        },
+      });
+
+      if (!referredByUser) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Invalid Referral Code",
+          },
+          { status: 400 }
+        );
+      }
+
+      referredById = referredByUser.id;
+    }
+
     const user = await prisma.user.create({
       data: {
         username,
         email,
         password: hashedPassword,
         referralCode: referalCode,
-        statistics : {
-          create : {
-          }
-        }
+        referredBy: {
+          connect: {
+            id: referredById,
+          },
+        },
+        statistics: {
+          create: {},
+        },
       },
-      
     });
 
     return NextResponse.json(
       {
         success: true,
         message: "User created successfully",
-        data: {
-          user,
-        },
+        data: user,
       },
       { status: 201 }
     );

@@ -27,42 +27,39 @@ model Account {
 }
 
 model User {
-    id                 String         @id @default(auto()) @map("_id") @db.ObjectId
-    username           String         @unique
-    email              String         @unique
-    referralCode       String?        @unique
-    emailVerified      Boolean?       @default(false)
-    avatar             String?        @default("https://i.pravatar.cc/200")
+    id                 String        @id @default(auto()) @map("_id") @db.ObjectId
+    username           String        @unique
+    email              String        @unique
+    referralCode       String?       @unique
+    emailVerified      Boolean?      @default(false)
+    avatar             String?       @default("https://i.pravatar.cc/200")
     phoneNumber        String?
     bio                String?
     socialLinks        Json?
     password           String
-    balance            Int?           @default(0)
-    turnover           Int?           @default(0)
-    createdAt          DateTime       @default(now())
-    updatedAt          DateTime       @updatedAt
-    role               Role           @default(USER)
+    balance            Int?          @default(0)
+    turnover           Int?          @default(0)
+    createdAt          DateTime      @default(now())
+    updatedAt          DateTime      @updatedAt
+    role               Role          @default(USER)
     accounts           Account[]
-    statistics         Statistics?    @relation(fields: [statisticsId], references: [id])
-    transactions       Transaction[]
+    statistics         Statistics?   @relation(fields: [statisticsId], references: [id])
     createdTournaments Tournaments[]
-    loginHistory       LoginHistory[]
-    referredBy         Referral?      @relation("ReferralReferred", fields: [referredById], references: [id], onDelete: NoAction, onUpdate: NoAction)
-    referredById       String?        @db.ObjectId
-    referred           Referral[]     @relation("ReferralUser")
+    referredBy         Referral?     @relation("ReferralReferred", fields: [referredById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+    referredById       String?       @db.ObjectId
     players            Players[]
-    statisticsId       String?        @db.ObjectId
+    statisticsId       String?       @db.ObjectId
 }
 
 model Referral {
-    id          String   @id @default(auto()) @map("_id") @db.ObjectId
-    code        String
-    createdAt   DateTime @default(now())
-    updatedAt   DateTime @updatedAt
-    referred    User[]   @relation("ReferralReferred")
-    isCompleted Boolean  @default(false)
-    referredBy  User?    @relation("ReferralUser", fields: [referredId], references: [id])
-    referredId  String?  @db.ObjectId
+    id           String      @id @default(auto()) @map("_id") @db.ObjectId
+    code         String
+    createdAt    DateTime    @default(now())
+    updatedAt    DateTime    @updatedAt
+    referred     User[]      @relation("ReferralReferred")
+    isCompleted  Boolean     @default(false)
+    referredBy   Statistics? @relation(fields: [statisticsId], references: [id])
+    statisticsId String?     @db.ObjectId
 }
 
 model Tournaments {
@@ -88,7 +85,7 @@ model Tournaments {
 
     teams        Teams[]
     winnersPrize WinnersPrize[]
-    
+
     roomId       String?
     roomPassword String?
 
@@ -114,15 +111,15 @@ model Teams {
 }
 
 model Players {
-    id       String  @id @default(auto()) @map("_id") @db.ObjectId
-    position Int?    @default(0)
-    kills    Int?    @default(0)
-    uid      String?
-    username String?
-    player   User?   @relation(fields: [playerId], references: [id])
-    playerId String? @db.ObjectId
-    teams    Teams?  @relation(fields: [teamId], references: [id])
-    teamId   String? @db.ObjectId
+    id        String   @id @default(auto()) @map("_id") @db.ObjectId
+    position  Int?     @default(0)
+    kills     Int?     @default(0)
+    uid       String?
+    username  String?
+    player    User?    @relation(fields: [playerId], references: [id])
+    playerId  String?  @db.ObjectId
+    teams     Teams?   @relation(fields: [teamId], references: [id])
+    teamId    String?  @db.ObjectId
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 }
@@ -135,6 +132,7 @@ model Game {
     createdAt   DateTime      @default(now())
     updatedAt   DateTime      @updatedAt
     tournaments Tournaments[]
+    topUp       TopUp[]
 }
 
 model WinnersPrize {
@@ -146,33 +144,85 @@ model WinnersPrize {
 }
 
 model Statistics {
-    id          String        @id @default(auto()) @map("_id") @db.ObjectId
-    totalWin    Int           @default(0)
-    totalLose   Int           @default(0)
-    totalMatch  Int           @default(0)
-    tournaments Tournaments[]
-    user        User[]
+    id           String         @id @default(auto()) @map("_id") @db.ObjectId
+    totalWin     Int            @default(0)
+    totalLose    Int            @default(0)
+    totalMatch   Int            @default(0)
+    tournaments  Tournaments[]
+    user         User[]
+    topUp        TopUp[]
+    deposit      Deposit[]
+    transaction  Transaction[]
+    referred     Referral[]
+    loginHistory LoginHistory[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model Transaction {
-    id          String           @id @default(auto()) @map("_id") @db.ObjectId
-    amount      Int
-    type        String
-    description String?
-    status      TransactionType? @default(PENDING)
-    createdAt   DateTime         @default(now())
-    updatedAt   DateTime         @updatedAt
-    user        User?            @relation(fields: [userId], references: [id])
-    userId      String?          @db.ObjectId
+    id           String           @id @default(auto()) @map("_id") @db.ObjectId
+    amount       Int
+    type         String
+    description  String?
+    status       TransactionType? @default(PENDING)
+    createdAt    DateTime         @default(now())
+    updatedAt    DateTime         @updatedAt
+    statistics   Statistics?      @relation(fields: [statisticsId], references: [id])
+    statisticsId String?          @db.ObjectId
 }
 
 model LoginHistory {
-    id        String    @id @default(auto()) @map("_id") @db.ObjectId
-    ip        String
-    device    String
-    timestamp DateTime? @default(now())
-    userId    String?   @db.ObjectId
-    user      User?     @relation(fields: [userId], references: [id])
+    id           String      @id @default(auto()) @map("_id") @db.ObjectId
+    ip           String
+    device       String
+    timestamp    DateTime?   @default(now())
+    statistics   Statistics? @relation(fields: [statisticsId], references: [id])
+    statisticsId String?     @db.ObjectId
+}
+
+model TopUp {
+    id           String      @id @default(auto()) @map("_id") @db.ObjectId
+    title        String
+    price        Int
+    inGame       Boolean     @default(false)
+    buyerId      String?     @db.ObjectId
+    createdAt    DateTime    @default(now())
+    updatedAt    DateTime    @updatedAt
+    timestamp    DateTime?   @default(now())
+    statistics   Statistics? @relation(fields: [statisticsId], references: [id])
+    statisticsId String?     @db.ObjectId
+    game         Game?       @relation(fields: [gameId], references: [id])
+    gameId       String?     @db.ObjectId
+}
+
+model Banner {
+    id        String   @id @default(auto()) @map("_id") @db.ObjectId
+    image     String
+    url       String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Deposit {
+    id            String          @id @default(auto()) @map("_id") @db.ObjectId
+    amount        Int
+    status        TransactionType @default(PENDING)
+    type          DepositType
+    transactionId String?
+    number        String?
+    uid           String?
+    createdAt     DateTime        @default(now())
+    updatedAt     DateTime        @updatedAt
+    statistics    Statistics?     @relation(fields: [statisticsId], references: [id])
+    statisticsId  String?         @db.ObjectId
+}
+
+enum DepositType {
+    NAGAD
+    BKASH
+    UPAY
+    BINANCE
 }
 
 enum Version {
