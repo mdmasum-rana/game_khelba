@@ -64,12 +64,14 @@ const TournamentCreate = () => {
       <form className="space-y-6" action="#" method="POST">
         <input
           type="text"
+          placeholder="Title"
           name="title"
           id="title"
           onChange={(e) => handleFormChange(e)}
         />
         <input
           type="text"
+          placeholder="Description"
           name="description"
           id="description"
           onChange={(e) => handleFormChange(e)}
@@ -77,11 +79,13 @@ const TournamentCreate = () => {
         <input
           type="url"
           name="banner"
+          placeholder="Banner"
           id="banner"
           onChange={(e) => handleFormChange(e)}
         />
         <input
           type="number"
+          placeholder="Prize pool"
           name="prizePool"
           id="prizePool"
           onChange={(e) => handleFormChange(e)}
@@ -89,23 +93,27 @@ const TournamentCreate = () => {
         <input
           type="number"
           name="perKill"
+          placeholder="Per kill"
           id="perKill"
           onChange={(e) => handleFormChange(e)}
         />
         <input
           type="number"
           name="entryFee"
+          placeholder="Entry fee"
           id="entryFee"
           onChange={(e) => handleFormChange(e)}
         />
         <input
           type="number"
           name="maxPlayers"
+          placeholder="Max players"
           id="maxPlayers"
           onChange={(e) => handleFormChange(e)}
         />
         <input
           type="text"
+          placeholder="Type"
           name="type"
           id="type"
           onChange={(e) => handleFormChange(e)}
@@ -115,23 +123,27 @@ const TournamentCreate = () => {
           type="text"
           name="map"
           id="map"
+          placeholder="Map"
           onChange={(e) => handleFormChange(e)}
         />
         <input
           type="text"
           name="platform"
           id="platform"
+          placeholder="Platform"
           onChange={(e) => handleFormChange(e)}
         />
         <input
           type="text"
           name="version"
           id="version"
+          placeholder="Version"
           onChange={(e) => handleFormChange(e)}
         />
         <input
           type="text"
           name="matchType"
+          placeholder="Match type"
           id="matchType"
           onChange={(e) => handleFormChange(e)}
         />
@@ -139,6 +151,7 @@ const TournamentCreate = () => {
         <input
           type="datetime-local"
           value={formData.startAt}
+          placeholder="Start at"
           onChange={(e) =>
             setFormData({ ...formData, startAt: e.target.value })
           }
@@ -147,6 +160,7 @@ const TournamentCreate = () => {
         <input
           type="text"
           name="creatorId"
+          placeholder="Creator id"
           id="creatorId"
           onChange={(e) => handleFormChange(e)}
         />
@@ -154,14 +168,13 @@ const TournamentCreate = () => {
         <input
           type="text"
           name="gameId"
+          placeholder="Game id"
           id="gameId"
           onChange={(e) => handleFormChange(e)}
         />
 
         <button onClick={submit}>Create</button>
       </form>
-
-      <button onClick={submit}>Create</button>
     </div>
   );
 };
