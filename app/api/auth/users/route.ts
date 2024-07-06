@@ -56,6 +56,18 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "User not found",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
     return NextResponse.json({
       success: true,
       message: "Data fetched successfully",
@@ -92,6 +104,18 @@ export async function GET(request: NextRequest) {
       createdAt: "desc",
     },
   });
+
+  if (!users) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Users not found",
+      },
+      {
+        status: 404,
+      }
+    );
+  }
   return NextResponse.json({
     success: true,
     message: "Data fetched successfully",

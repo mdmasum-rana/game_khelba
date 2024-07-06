@@ -52,6 +52,24 @@ export async function POST(req: Request) {
       );
     }
 
+    const isStatisticsIdExist = await prisma.statistics.findUnique({
+      where: {
+        id: statisticsId,
+      },
+    })
+
+    if (!isStatisticsIdExist) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Statistics ID not found",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
     const deposit = await prisma.deposit.create({
       data: {
         statisticsId,
@@ -70,7 +88,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: "Something went wrong",
+        message: (error as Error).message || "Something went wrong",
       },
       {
         status: 500,

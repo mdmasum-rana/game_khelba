@@ -53,15 +53,15 @@ export async function POST(req: Request) {
     const hashedPassword = await bcrypt.hash(password, 10);
     const referalCode = generateReferralCode();
 
-    let referredById: any = null;
+    let referredByUser = null;
     if (referredBy) {
-      let referredByUser = await prisma.user.findUnique({
+      const referred = await prisma.user.findUnique({
         where: {
           referralCode: referredBy,
         },
       });
 
-      if (!referredByUser) {
+      if (!referred) {
         return NextResponse.json(
           {
             success: false,
@@ -71,10 +71,10 @@ export async function POST(req: Request) {
         );
       }
 
-      referredById = referredByUser.id;
+      referredByUser = referred;
     }
 
-    const user = await prisma.user.create({
+    const user: any = await prisma.user.create({
       data: {
         username,
         email,
@@ -96,15 +96,55 @@ export async function POST(req: Request) {
       );
     }
 
-    if (referredById) {
-      await prisma.user.update({
+    if (referredByUser) {
+      const createReferral: any = await prisma.referral.create({
+        data: {
+          code: referalCode,
+          referred: {
+            connect: {
+              id: user.id,
+            },
+          },
+          referredBy: {
+            connect: {
+              id: referredByUser.statisticsId || "",
+            },
+          },
+        },
+      });
+
+      if (!createReferral) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Failed to create user",
+          },
+          { status: 500 }
+        );
+      }
+
+      const referredUser = await prisma.user.update({
         where: {
           id: user.id,
         },
         data: {
-          referralCode: referalCode,
+          referredBy: {
+            connect: {
+              id: createReferral.id,
+            },
+          },
         },
       });
+
+      if (!referredUser) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Failed to create user",
+          },
+          { status: 500 }
+        );
+      }
     }
 
     return NextResponse.json(

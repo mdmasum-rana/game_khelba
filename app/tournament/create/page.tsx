@@ -36,11 +36,12 @@ const TournamentCreate = () => {
     ],
     gameId: "667c5721f19d624ef7ce4ee1",
   });
-  const submit = () => {
+  const submit = async (e: any) => {
+    e.preventDefault();
     console.log(formData);
     // TODO
     // create tournament
-    fetch("https://game-khelba.vercel.app/api/tournaments/create", {
+    const res = await fetch("/api/tournaments/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -48,11 +49,12 @@ const TournamentCreate = () => {
         "x-creator-id": formData.creatorId,
       },
       body: JSON.stringify(formData),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        console.log(data);
-      });
+    });
+
+    const data = await res.json();
+
+    if (data.success) alert("Tournament created successfully");
+    else alert("Something went wrong");
   };
 
   const handleFormChange = (e: any) => {
@@ -61,7 +63,7 @@ const TournamentCreate = () => {
   return (
     <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
       <h1>Tournament Create</h1>
-      <form className="space-y-6" action="#" method="POST">
+      <form className="space-y-6">
         <input
           type="text"
           placeholder="Title"
@@ -88,7 +90,7 @@ const TournamentCreate = () => {
           placeholder="Prize pool"
           name="prizePool"
           id="prizePool"
-          onChange={(e) => handleFormChange(e)}
+          onChange={(e) => setFormData({ ...formData, [e.target.name]: e.target.value })}
         />
         <input
           type="number"
@@ -150,7 +152,6 @@ const TournamentCreate = () => {
 
         <input
           type="datetime-local"
-          value={formData.startAt}
           placeholder="Start at"
           onChange={(e) =>
             setFormData({ ...formData, startAt: e.target.value })
@@ -173,7 +174,7 @@ const TournamentCreate = () => {
           onChange={(e) => handleFormChange(e)}
         />
 
-        <button onClick={submit}>Create</button>
+        <button onClick={(e) => submit(e)}>Create</button>
       </form>
     </div>
   );

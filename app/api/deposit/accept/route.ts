@@ -99,7 +99,74 @@ export async function PUT(req: NextRequest) {
       );
     }
 
+    const statistics = await prisma.statistics.findUnique({
+      where: {
+        id: deposit.statisticsId || "",
+      },
+      include: {
+        user: true,
+      },
+    });
+
+    if (!statistics) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Statistics not found",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
     if (deposit.status === "FAILED") {
+      const depositUpdate = await prisma.deposit.update({
+        where: {
+          id: deposit.id,
+        },
+        data: {
+          status: "FAILED",
+        },
+      });
+
+      if (!depositUpdate) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Deposit update failed",
+          },
+          {
+            status: 500,
+          }
+        );
+      }
+
+      const transaction = await prisma.transaction.create({
+        data: {
+          amount: deposit.amount,
+          description: `Deposit ID ${deposit.id}`,
+          type: "DEPOSIT",
+          status: "FAILED",
+          statistics: {
+            connect: {
+              id: statistics.id,
+            },
+          },
+        },
+      });
+
+      if (!transaction) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Transaction creation failed",
+          },
+          {
+            status: 500,
+          }
+        );
+      }
       return NextResponse.json(
         {
           success: true,
@@ -119,7 +186,7 @@ export async function PUT(req: NextRequest) {
         status,
         statistics: {
           connect: {
-            id: deposit.statisticsId || "",
+            id: statistics.id,
           },
         },
       },
@@ -133,27 +200,6 @@ export async function PUT(req: NextRequest) {
         },
         {
           status: 500,
-        }
-      );
-    }
-
-    const statistics = await prisma.statistics.findUnique({
-      where: {
-        id: deposit.statisticsId || "",
-      },
-      include: {
-        user: true,
-      },
-    });
-
-    if (!statistics) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Statistics not found",
-        },
-        {
-          status: 404,
         }
       );
     }
@@ -197,16 +243,61 @@ export async function PUT(req: NextRequest) {
     const isFirstDeposit = isExsistsDeposit.length === 0;
 
     if (isFirstDeposit) {
-      const referredby = await prisma.user.findUnique({
+      const referred = await prisma.referral.findUnique({
         where: {
           id: user.referredById || "",
         },
+        include: {
+          referredBy: true,
+        },
       });
 
-      if (referredby) {
-        const referred = await prisma.user.update({
+      if (referred) {
+        const referredUpdate = await prisma.referral.update({
           where: {
-            id: referredby.id,
+            id: referred.id,
+          },
+          data: {
+            isCompleted: true,
+          },
+        });
+
+        if (!referredUpdate) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "Referred user update failed",
+            },
+            {
+              status: 500,
+            }
+          );
+        }
+
+        const referredStatistics = await prisma.statistics.findUnique({
+          where: {
+            id: referred.statisticsId || "",
+          },
+          include: {
+            user: true,
+          },
+        });
+
+        if (!referredStatistics) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "Referred statistics not found",
+            },
+            {
+              status: 404,
+            }
+          );
+        }
+
+        const referredUser = await prisma.user.update({
+          where: {
+            id: referredStatistics.user[0].id,
           },
           data: {
             balance: {
@@ -218,7 +309,7 @@ export async function PUT(req: NextRequest) {
           },
         });
 
-        if (!referred) {
+        if (!referredUser) {
           return NextResponse.json(
             {
               success: false,
