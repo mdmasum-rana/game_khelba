@@ -47,11 +47,22 @@ export async function PUT(req: NextRequest) {
       turnover,
     } = body;
 
-    const { userId }: any = jwt.verify(
-      jwt_token!,
-      process.env.JWT_SECRET as string
-    );
+    let decoded;
+    try {
+      decoded = jwt.verify(jwt_token, process.env.JWT_SECRET as string);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid JWT token",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
 
+    const { userId } = decoded as { userId: string };
     if (!userId) {
       return NextResponse.json(
         {
@@ -86,19 +97,19 @@ export async function PUT(req: NextRequest) {
       hashedPassword = await bcrypt.hash(password, 10);
     }
 
-     const updateUser = await prisma.user.update({
+    const updateUser = await prisma.user.update({
       where: {
         id: userId,
       },
       data: {
-        email : email,
-        avatar : avatar,
-        phoneNumber : phoneNumber,
-        bio : bio,
-        socialLinks : socialLinks,
-        password : hashedPassword,
-        balance : balance,
-        turnover : turnover
+        email: email,
+        avatar: avatar,
+        phoneNumber: phoneNumber,
+        bio: bio,
+        socialLinks: socialLinks,
+        password: hashedPassword,
+        balance: balance,
+        turnover: turnover,
       },
     });
 

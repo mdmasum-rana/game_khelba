@@ -20,10 +20,34 @@ export async function GET(request: NextRequest) {
 
   const jwt_token = headers().get("jwt-token");
 
-  const { userId }: any = jwt.verify(
-    jwt_token!,
-    process.env.JWT_SECRET as string
-  );
+  if (!jwt_token) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Missing JWT token",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(jwt_token, process.env.JWT_SECRET as string);
+  } catch (error) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid JWT token",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
+  const { userId } = decoded as { userId: string };
 
   if (userId) {
     const user = await prisma.user.findUnique({
