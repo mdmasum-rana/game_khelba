@@ -91,8 +91,14 @@ export async function PUT(req: NextRequest) {
         id: userId,
       },
       data: {
+        email : email,
+        avatar : avatar,
+        phoneNumber : phoneNumber,
         bio : bio,
-        avatar : avatar
+        socialLinks : socialLinks,
+        password : hashedPassword,
+        balance : balance,
+        turnover : turnover
       },
     });
 
