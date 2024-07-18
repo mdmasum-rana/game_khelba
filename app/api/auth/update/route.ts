@@ -89,15 +89,16 @@ export async function PUT(req: NextRequest) {
     const updateUser = await prisma.user.update({
       where: user.id,
       data: {
-        email,
-        avatar,
-        phoneNumber,
-        bio,
-        socialLinks,
-        password: hashedPassword,
-        balance,
-        turnover,
-      },
+        email : email || user.email,
+        avatar: avatar || user.avatar,
+        phoneNumber: phoneNumber || user.phoneNumber,
+        bio: bio || user.bio,
+        socialLinks: socialLinks || user.socialLinks,
+        password: hashedPassword || user.password,
+        balance: balance || user.balance,
+        turnover: turnover || user.turnover,
+        updatedAt: new Date(),
+      }
     });
 
     if (!updateUser) {
