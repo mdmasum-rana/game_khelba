@@ -70,12 +70,11 @@ export async function PUT(req: NextRequest) {
       },
     });
 
-    if (user) {
+    if (!user) {
       return NextResponse.json(
         {
-          success: true,
+          success: false,
           message: "User not found",
-          user
         },
         { status: 400 }
       );
