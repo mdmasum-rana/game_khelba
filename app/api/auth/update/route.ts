@@ -86,19 +86,13 @@ export async function PUT(req: NextRequest) {
       hashedPassword = await bcrypt.hash(password, 10);
     }
 
-    const updateUser = await prisma.user.update({
-      where: user.id,
+     const updateUser = await prisma.user.update({
+      where: {
+        id: userId,
+      },
       data: {
-        email : email || user.email,
-        avatar: avatar || user.avatar,
-        phoneNumber: phoneNumber || user.phoneNumber,
-        bio: bio || user.bio,
-        socialLinks: socialLinks || user.socialLinks,
-        password: hashedPassword || user.password,
-        balance: balance || user.balance,
-        turnover: turnover || user.turnover,
-        updatedAt: new Date(),
-      }
+        bio : "Test bio"
+      },
     });
 
     if (!updateUser) {
