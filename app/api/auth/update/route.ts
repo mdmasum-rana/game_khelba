@@ -46,9 +46,10 @@ export async function PUT(req: NextRequest) {
       balance,
       turnover,
     } = body;
+
     const { userId }: any = jwt.verify(
-      jwt_token,
-      process.env.JWT_SECRET as string
+        jwt_token,
+        process.env.JWT_SECRET as string
     );
     if (!userId) {
       return NextResponse.json(
@@ -62,13 +63,29 @@ export async function PUT(req: NextRequest) {
       );
     }
 
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "User not found",
+        },
+        { status: 400 }
+      );
+    }
+
     let hashedPassword: any;
 
     if (password) {
       hashedPassword = await bcrypt.hash(password, 10);
     }
 
-    const user = await prisma.user.update({
+    const updateUser = await prisma.user.update({
       where: userId,
       data: {
         email,
@@ -82,7 +99,7 @@ export async function PUT(req: NextRequest) {
       },
     });
 
-    if (!user) {
+    if (!updateUser) {
       return NextResponse.json(
         {
           success: false,
@@ -95,7 +112,7 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({
       success: true,
       messsage: "User update suceessfully complete",
-      data: user,
+      data: updateUser,
     });
   } catch (error) {
     return NextResponse.json(
