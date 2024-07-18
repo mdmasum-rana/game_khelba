@@ -68,7 +68,7 @@ export async function PUT(req: NextRequest) {
       hashedPassword = bcrypt.hash(password, 10);
     }
 
-    const user = prisma.user.update({
+    const user = await prisma.user.update({
       where: userId,
       data: {
         email,
@@ -91,7 +91,7 @@ export async function PUT(req: NextRequest) {
         { status: 400 }
       );
     }
-
+    
     return NextResponse.json({
       success: true,
       messsage: "User update suceessfully complete",
