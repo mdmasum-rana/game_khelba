@@ -6,13 +6,6 @@ import prisma from "@/libs/prisma.db";
 import jwt from "jsonwebtoken";
 import { validateEmail } from "@/libs/validator.field";
 
-import twilio from "twilio";
-
-const twilioClient = twilio(
-  process.env.TWILIO_ACCOUNT_SID,
-  process.env.TWILIO_AUTH_TOKEN
-);
-
 export async function POST(req: Request) {
   const apiKey = headers().get("x-api-key") || "";
   if (!isVerified(apiKey)) {
@@ -172,22 +165,6 @@ export async function POST(req: Request) {
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000);
-
-    if (email) {
-      await twilioClient.messages.create({
-        to: email,
-        from: process.env.TWILIO_EMAIL,
-        body: `Your one time password is ${otp}`,
-      });
-    }
-
-    if (phoneNumber) {
-      await twilioClient.messages.create({
-        to: phoneNumber,
-        from: process.env.TWILIO_NUMBER,
-        body: `Your one time password is ${otp}`,
-      });
-    }
 
     
     const generateOtp = await prisma.oTP.create({
