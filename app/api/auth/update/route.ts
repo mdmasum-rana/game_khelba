@@ -91,7 +91,8 @@ export async function PUT(req: NextRequest) {
         id: userId,
       },
       data: {
-        bio : bio
+        bio : bio,
+        avatar : avatar
       },
     });
 
