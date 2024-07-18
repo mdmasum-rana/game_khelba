@@ -48,9 +48,10 @@ export async function PUT(req: NextRequest) {
     } = body;
 
     const { userId }: any = jwt.verify(
-        jwt_token,
-        process.env.JWT_SECRET as string
+      jwt_token!,
+      process.env.JWT_SECRET as string
     );
+
     if (!userId) {
       return NextResponse.json(
         {
@@ -63,17 +64,18 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const user = await prisma.user.findUnique({
+    const user: any = await prisma.user.findUnique({
       where: {
         id: userId,
       },
     });
 
-    if (!user) {
+    if (user) {
       return NextResponse.json(
         {
-          success: false,
+          success: true,
           message: "User not found",
+          user
         },
         { status: 400 }
       );
@@ -86,7 +88,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const updateUser = await prisma.user.update({
-      where: userId,
+      where: user.id,
       data: {
         email,
         avatar,
