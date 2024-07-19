@@ -1,0 +1,170 @@
+import isVerified from "@/libs/verify.key";
+import { headers } from "next/headers";
+import { NextResponse } from "next/server";
+
+import prisma from "@/libs/prisma.db";
+
+import jwt from "jsonwebtoken";
+
+export async function PUT(req: Request) {
+  const apiKey = headers().get("x-api-key") || "";
+
+  if (!isVerified(apiKey)) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid API key",
+      },
+      {
+        status: 401,
+      }
+    );
+  }
+
+  const jwt_token = headers().get("jwt-token");
+  if (!jwt_token) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid JWT token",
+      },
+      {
+        status: 401,
+      }
+    );
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(jwt_token, process.env.JWT_SECRET as string);
+  } catch (error) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid JWT token",
+      },
+      {
+        status: 401,
+      }
+    );
+  }
+
+  const { userId } = decoded as { userId: string };
+
+  if (!userId) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid JWT token",
+      },
+      {
+        status: 401,
+      }
+    );
+  }
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "User not found",
+      },
+      {
+        status: 404,
+      }
+    );
+  }
+
+  const body = await req.json();
+
+  const { otp, phoneNumber, email } = body;
+
+  if (!otp || (!phoneNumber && !email)) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "All fields are required",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
+  try {
+    const otp: any = await prisma.oTP.findFirst({
+      where: {
+        OR: [
+          {
+            phoneNumber: phoneNumber,
+          },
+          {
+            email: email,
+          },
+        ],
+      },
+    });
+
+    if (!otp) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "OTP not found",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
+    if (otp.userId !== user.id) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid OTP",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    if (otp.code !== otp) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid OTP",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "OTP confirmed",
+      },
+      {
+        status: 200,
+      }
+    );
+  } catch (error) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: (error as Error).message,
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+}
