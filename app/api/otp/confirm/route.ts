@@ -127,7 +127,7 @@ export async function PUT(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid OTP",
+          message: "Invalid OTP" + otp.userId + " " + user.id,
         },
         {
           status: 400,
@@ -139,7 +139,7 @@ export async function PUT(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid OTP",
+          message: "Invalid OTP"+ otp.code +" "+ otp,
         },
         {
           status: 400,
@@ -151,6 +151,7 @@ export async function PUT(req: Request) {
       {
         success: true,
         message: "OTP confirmed",
+        data: otp,
       },
       {
         status: 200,
