@@ -98,7 +98,7 @@ export async function PUT(req: Request) {
   }
 
   try {
-    const otp: any = await prisma.oTP.findFirst({
+    const otpExists : any = await prisma.oTP.findFirst({
       where: {
         OR: [
           {
@@ -108,10 +108,16 @@ export async function PUT(req: Request) {
             email: email,
           },
         ],
+         AND: {
+            expiredAt: {
+              gte: new Date(),
+            },
+            code: otp,
+         }
       },
     });
 
-    if (!otp) {
+    if (!otpExists) {
       return NextResponse.json(
         {
           success: false,
@@ -123,7 +129,7 @@ export async function PUT(req: Request) {
       );
     }
 
-    if (otp.userId !== user.id) {
+    if (otpExists.userId !== user.id) {
       return NextResponse.json(
         {
           success: false,
@@ -135,7 +141,7 @@ export async function PUT(req: Request) {
       );
     }
 
-    if (otp.code !== otp) {
+    if (otpExists.code !== otp) {
       return NextResponse.json(
         {
           success: false,
