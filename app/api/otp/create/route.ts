@@ -160,7 +160,7 @@ export async function POST(req: Request) {
           data : exitsOtp
         },
         {
-          status: 400,
+          status: 200,
         }
       );
     }
