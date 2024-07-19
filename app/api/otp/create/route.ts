@@ -155,8 +155,9 @@ export async function POST(req: Request) {
     if (exitsOtp) {
       return NextResponse.json(
         {
-          success: false,
+          success: true,
           message: "OTP already sent",
+          data : exitsOtp
         },
         {
           status: 400,
