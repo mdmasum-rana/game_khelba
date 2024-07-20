@@ -153,6 +153,30 @@ export async function PUT(req: Request) {
       );
     }
 
+    if(email){
+      await prisma.user.update({
+        where: {
+          id: user.id,
+        },
+        data: {
+          emailVerified: true,
+        },
+      });
+    }
+
+    await prisma.oTP.deleteMany({
+      where: {
+        OR: [
+          {
+            phoneNumber: phoneNumber,
+          },
+          {
+            email: email,
+          },
+        ]
+      },
+    });
+
     return NextResponse.json(
       {
         success: true,
