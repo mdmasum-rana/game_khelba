@@ -123,15 +123,29 @@ export async function POST(req: Request) {
     });
 
     if (exits) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Phone number or email already exists",
-        },
-        {
-          status: 400,
-        }
-      );
+      if (email && !exits.email == email) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Email already exists",
+          },
+          {
+            status: 400,
+          }
+        );
+      }
+
+      if (phoneNumber) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Phone number already exists",
+          },
+          {
+            status: 400,
+          }
+        );
+      }
     }
 
     const exitsOtp = await prisma.oTP.findFirst({
@@ -157,7 +171,7 @@ export async function POST(req: Request) {
         {
           success: true,
           message: "OTP already sent",
-          data : exitsOtp
+          data: exitsOtp,
         },
         {
           status: 200,
@@ -167,33 +181,30 @@ export async function POST(req: Request) {
 
     const otp = Math.floor(100000 + Math.random() * 900000);
 
-    
     const generateOtp = await prisma.oTP.create({
-        data: {
-          code: otp.toString(),
-          expiredAt: new Date(Date.now() + 5 * 60 * 1000),
-          phoneNumber: phoneNumber,
-          email: email,
-          user: {
-            connect: {
-              id: userId,
-            },
+      data: {
+        code: otp.toString(),
+        expiredAt: new Date(Date.now() + 5 * 60 * 1000),
+        phoneNumber: phoneNumber,
+        email: email,
+        user: {
+          connect: {
+            id: userId,
           },
         },
-      });
+      },
+    });
 
-      return NextResponse.json(
-        {
-          success: true,
-          message: "OTP sent successfully",
-          data: generateOtp,
-        },
-        {
-          status: 200,
-        }
-      )
-
-
+    return NextResponse.json(
+      {
+        success: true,
+        message: "OTP sent successfully",
+        data: generateOtp,
+      },
+      {
+        status: 200,
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       {
