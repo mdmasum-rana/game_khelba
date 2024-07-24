@@ -123,8 +123,16 @@ export async function POST(req: Request) {
     });
 
     if (exits) {
-
       if (email) {
+        if (user.email === email && user.emailVerified) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "Email already binded",
+            },
+            { status: 400 }
+          );
+        }
         if (user.email !== email) {
           return NextResponse.json(
             {
@@ -170,16 +178,11 @@ export async function POST(req: Request) {
     });
 
     if (exitsOtp) {
-      return NextResponse.json(
-        {
-          success: true,
-          message: "OTP already sent",
-          data: exitsOtp,
-        },
-        {
-          status: 200,
-        }
-      );
+      return NextResponse.json({
+        success: true,
+        message: "OTP sent successfully",
+        data: exitsOtp,
+      });
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000);
