@@ -125,7 +125,7 @@ export async function POST(req: Request) {
     if (exits) {
 
       if (email) {
-        if (exits.email !== email) {
+        if (user.email !== email) {
           return NextResponse.json(
             {
               success: false,
