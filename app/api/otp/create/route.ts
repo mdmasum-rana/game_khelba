@@ -123,16 +123,19 @@ export async function POST(req: Request) {
     });
 
     if (exits) {
-      if (email && !exits.email == email) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Email already exists",
-          },
-          {
-            status: 400,
-          }
-        );
+
+      if (email) {
+        if (exits.email !== email) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "Email already exists",
+            },
+            {
+              status: 400,
+            }
+          );
+        }
       }
 
       if (phoneNumber) {
