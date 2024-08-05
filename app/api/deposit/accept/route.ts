@@ -174,7 +174,7 @@ export async function PUT(req: NextRequest) {
     if (deposit.status === "COMPLETED") {
       const update = await prisma.user.update({
         where: {
-          id: statistics.user[0].id,
+          id: statistics?.user[0].id,
         },
         data: {
           balance: {
