@@ -140,6 +140,17 @@ export async function PUT(req: NextRequest) {
       );
     }
 
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Deposit update",
+        transaction
+      },
+      {
+        status: 200,
+      }
+    )
+
     if (deposit.status === "FAILED") {
       await prisma.transaction.update({
         where :{
