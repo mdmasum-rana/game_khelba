@@ -123,7 +123,7 @@ export async function PUT(req: NextRequest) {
     const transaction : any = prisma.transaction.findFirst({
       where :{
         description : {
-          contains : deposit.id
+          contains : `Deposit of ${deposit.id}`
         }
       },
      })
