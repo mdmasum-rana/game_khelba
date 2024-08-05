@@ -150,71 +150,7 @@ export async function PUT(req: NextRequest) {
       }
     )
 
-    if (deposit.status === "FAILED") {
-      await prisma.transaction.update({
-        where: {
-          id: transaction.id,
-        },
-        data: {
-          status: "FAILED",
-        },
-      });
-      return NextResponse.json(
-        {
-          success: true,
-          message: "Deposit update",
-        },
-        {
-          status: 200,
-        }
-      );
-    }
-
-    if (deposit.status === "COMPLETED") {
-      const update = await prisma.user.update({
-        where: {
-          id: statistics?.user[0].id,
-        },
-        data: {
-          balance: {
-            increment: deposit.amount,
-          },
-          turnover: {
-            increment: deposit.amount,
-          },
-        },
-      });
-
-      if (!update) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "User update failed",
-          },
-          {
-            status: 500,
-          }
-        );
-      }
-
-      await prisma.transaction.update({
-        where: {
-          id: transaction.id,
-        },
-        data: {
-          status: "COMPLETED",
-        },
-      });
-      return NextResponse.json(
-        {
-          success: true,
-          message: "Deposit update",
-        },
-        {
-          status: 200,
-        }
-      );
-    }
+   
   } catch (error) {
     return NextResponse.json(
       {
