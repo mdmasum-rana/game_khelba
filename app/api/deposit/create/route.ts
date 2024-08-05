@@ -125,10 +125,36 @@ export async function POST(req: Request) {
         },
       },
     });
-    return NextResponse.json({
-      success: true,
-      data: deposit,
+
+    if (!deposit) {
+      return NextResponse.json({
+        success: false,
+        message: "Deposit failed",
+      });
+    }
+
+    const transaction = await prisma.transaction.create({
+      data: {
+        amount: deposit.amount,
+        type: "DEPOSIT",
+        description: `Deposit of ${deposit.id}`,
+        status: "PENDING",
+        statistics: {
+          connect: {
+            id: user.statisticsId,
+          },
+        },
+      },
     });
+
+    if (!transaction) {
+      return NextResponse.json({
+        success: false,
+        message: "Transaction failed",
+      });
+    }
+
+    return NextResponse.json({ success: true,message : "Deposit successful", data: deposit });
   } catch (error) {
     return NextResponse.json(
       {

@@ -120,57 +120,13 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    if (deposit.status === "FAILED") {
-
-      const transaction = await prisma.transaction.create({
-        data: {
-          amount: deposit.amount,
-          description: `Deposit ID ${deposit.id}`,
-          type: "DEPOSIT",
-          status: "FAILED",
-          statistics: {
-            connect: {
-              id: statistics.id,
-            },
-          },
-        },
-      });
-
-      if (!transaction) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Transaction creation failed",
-          },
-          {
-            status: 500,
-          }
-        );
-      }
-      return NextResponse.json(
-        {
-          success: true,
-          message: "Deposit failed",
-        },
-        {
-          status: 200,
+    const transaction : any = prisma.transaction.findFirst({
+      where :{
+        description : {
+          contains : deposit.id
         }
-      );
-    }
-
-    const transaction = await prisma.transaction.create({
-      data: {
-        amount: deposit.amount,
-        description: `Deposit ID ${deposit.id}`,
-        type: "DEPOSIT",
-        status,
-        statistics: {
-          connect: {
-            id: statistics.id,
-          },
-        },
       },
-    });
+     })
 
     if (!transaction) {
       return NextResponse.json(
@@ -184,134 +140,72 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const user = await prisma.user.update({
-      where: {
-        id: statistics.user[0].id,
-      },
-      data: {
-        balance: {
-          increment: deposit.amount,
+    if (deposit.status === "FAILED") {
+      await prisma.transaction.update({
+        where :{
+          id : transaction.id
         },
-        turnover: {
-          increment: deposit.amount,
-        },
-      },
-    });
-
-    if (!user) {
+        data : {
+          status : "FAILED"
+        }
+      });
       return NextResponse.json(
         {
-          success: false,
-          message: "User update failed",
+          success: true,
+          message: "Deposit update",
         },
         {
-          status: 500,
+          status: 200,
         }
       );
     }
 
-    const isExsistsDeposit = await prisma.deposit.findMany({
-      where: {
-        statisticsId: deposit.statisticsId,
-        status: "COMPLETED",
-        NOT: {
-          id: deposit.id,
-        },
-      },
-    });
-
-    const isFirstDeposit = isExsistsDeposit.length === 0;
-
-    if (isFirstDeposit) {
-      const referred = await prisma.referral.findUnique({
+    if (deposit.status === "COMPLETED") {
+      const update = await prisma.user.update({
         where: {
-          id: user.referredById || "",
+          id: statistics.user[0].id,
         },
-        include: {
-          referredBy: true,
+        data: {
+          balance: {
+            increment: deposit.amount,
+          },
+          turnover: {
+            increment: deposit.amount,
+          },
         },
       });
 
-      if (referred) {
-        const referredUpdate = await prisma.referral.update({
-          where: {
-            id: referred.id,
+      if (!update) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "User update failed",
           },
-          data: {
-            isCompleted: true,
-          },
-        });
-
-        if (!referredUpdate) {
-          return NextResponse.json(
-            {
-              success: false,
-              message: "Referred user update failed",
-            },
-            {
-              status: 500,
-            }
-          );
-        }
-
-        const referredStatistics = await prisma.statistics.findUnique({
-          where: {
-            id: referred.statisticsId || "",
-          },
-          include: {
-            user: true,
-          },
-        });
-
-        if (!referredStatistics) {
-          return NextResponse.json(
-            {
-              success: false,
-              message: "Referred statistics not found",
-            },
-            {
-              status: 404,
-            }
-          );
-        }
-
-        const referredUser = await prisma.user.update({
-          where: {
-            id: referredStatistics.user[0].id,
-          },
-          data: {
-            balance: {
-              increment: 20,
-            },
-            turnover: {
-              increment: 20,
-            },
-          },
-        });
-
-        if (!referredUser) {
-          return NextResponse.json(
-            {
-              success: false,
-              message: "Referred user update failed",
-            },
-            {
-              status: 500,
-            }
-          );
-        }
+          {
+            status: 500,
+          }
+        );
       }
+
+      await prisma.transaction.update({
+        where :{
+          id : transaction.id
+        },
+        data : {
+          status : "COMPLETED"
+        }
+      });
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Deposit update",
+        },
+        {
+          status: 200,
+        }
+      );
+
     }
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: deposit,
-      },
-      {
-        status: 200,
-      }
-    );
   } catch (error) {
     return NextResponse.json(
       {
