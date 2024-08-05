@@ -122,9 +122,7 @@ export async function PUT(req: NextRequest) {
 
     const transaction : any = prisma.transaction.findFirst({
       where :{
-        description : {
-          contains : `Deposit of ${deposit.id}`
-        }
+        description : `Deposit of ${deposit.id}`
       },
      })
 
@@ -139,17 +137,6 @@ export async function PUT(req: NextRequest) {
         }
       );
     }
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Deposit update",
-        transaction
-      },
-      {
-        status: 200,
-      }
-    )
 
     if (deposit.status === "FAILED") {
       await prisma.transaction.update({
