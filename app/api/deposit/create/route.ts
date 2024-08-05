@@ -2,10 +2,11 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import prisma from "@/libs/prisma.db";
 import isVerified from "@/libs/verify.key";
+import jwt from "jsonwebtoken";
 
 export async function POST(req: Request) {
   const body = await req.json();
-  const { statisticsId, amount, type, transactionId, number, uid } = body;
+  const { amount, type, transactionId, number, uid } = body;
 
   const apiKey = headers().get("x-api-key") || "";
 
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     );
   }
 
-  if (!statisticsId || !amount || !type || !transactionId) {
+  if (!amount || !type || !transactionId) {
     return NextResponse.json(
       {
         success: false,
@@ -30,6 +31,64 @@ export async function POST(req: Request) {
       {
         status: 400,
       }
+    );
+  }
+
+  const jwt_token = headers().get("jwt-token");
+
+  if (!jwt_token) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Missing JWT token",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(jwt_token, process.env.JWT_SECRET as string);
+  } catch (error) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid JWT token",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
+  const { userId } = decoded as { userId: string };
+  if (!userId) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Unauthorize",
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+
+  const user: any = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "User not found",
+      },
+      { status: 400 }
     );
   }
 
@@ -52,32 +111,18 @@ export async function POST(req: Request) {
       );
     }
 
-    const isStatisticsIdExist = await prisma.statistics.findUnique({
-      where: {
-        id: statisticsId,
-      },
-    })
-
-    if (!isStatisticsIdExist) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Statistics ID not found",
-        },
-        {
-          status: 404,
-        }
-      );
-    }
-
     const deposit = await prisma.deposit.create({
       data: {
-        statisticsId,
         amount,
         type,
         transactionId,
         number,
         uid,
+        statistics: {
+          connect: {
+            id: user.statisticsId,
+          },
+        },
       },
     });
     return NextResponse.json({

@@ -174,15 +174,15 @@ model Statistics {
 }
 
 model Transaction {
-    id           String           @id @default(auto()) @map("_id") @db.ObjectId
+    id           String             @id @default(auto()) @map("_id") @db.ObjectId
     amount       Int
-    type         String
+    type         TransactionType
     description  String?
-    status       TransactionType? @default(PENDING)
-    createdAt    DateTime         @default(now())
-    updatedAt    DateTime         @updatedAt
-    statistics   Statistics?      @relation(fields: [statisticsId], references: [id])
-    statisticsId String?          @db.ObjectId
+    status       TransactionStatus? @default(PENDING)
+    createdAt    DateTime           @default(now())
+    updatedAt    DateTime           @updatedAt
+    statistics   Statistics?        @relation(fields: [statisticsId], references: [id])
+    statisticsId String?            @db.ObjectId
 }
 
 model LoginHistory {
@@ -218,17 +218,17 @@ model Banner {
 }
 
 model Deposit {
-    id            String          @id @default(auto()) @map("_id") @db.ObjectId
+    id            String            @id @default(auto()) @map("_id") @db.ObjectId
     amount        Int
-    status        TransactionType @default(PENDING)
+    status        TransactionStatus @default(PENDING)
     type          DepositType
     transactionId String?
     number        String?
     uid           String?
-    createdAt     DateTime        @default(now())
-    updatedAt     DateTime        @updatedAt
-    statistics    Statistics?     @relation(fields: [statisticsId], references: [id])
-    statisticsId  String?         @db.ObjectId
+    createdAt     DateTime          @default(now())
+    updatedAt     DateTime          @updatedAt
+    statistics    Statistics?       @relation(fields: [statisticsId], references: [id])
+    statisticsId  String?           @db.ObjectId
 }
 
 enum DepositType {
@@ -244,6 +244,14 @@ enum Version {
 }
 
 enum TransactionType {
+    DEPOSIT
+    WITHDRAW
+    TOPUP
+    REFERRAL
+    WINNER
+}
+
+enum TransactionStatus {
     PENDING
     COMPLETED
     FAILED
