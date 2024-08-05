@@ -120,11 +120,11 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const transaction : any = prisma.transaction.findFirst({
-      where :{
-        description : `Deposit of ${deposit.id}`
+    const transaction: any = prisma.transaction.findFirst({
+      where: {
+        refId: deposit.id,
       },
-     })
+    });
 
     if (!transaction) {
       return NextResponse.json(
@@ -140,12 +140,12 @@ export async function PUT(req: NextRequest) {
 
     if (deposit.status === "FAILED") {
       await prisma.transaction.update({
-        where :{
-          id : transaction.id
+        where: {
+          id: transaction.id,
         },
-        data : {
-          status : "FAILED"
-        }
+        data: {
+          status: "FAILED",
+        },
       });
       return NextResponse.json(
         {
@@ -186,12 +186,12 @@ export async function PUT(req: NextRequest) {
       }
 
       await prisma.transaction.update({
-        where :{
-          id : transaction.id
+        where: {
+          id: transaction.id,
         },
-        data : {
-          status : "COMPLETED"
-        }
+        data: {
+          status: "COMPLETED",
+        },
       });
       return NextResponse.json(
         {
@@ -202,7 +202,6 @@ export async function PUT(req: NextRequest) {
           status: 200,
         }
       );
-
     }
   } catch (error) {
     return NextResponse.json(

@@ -137,6 +137,7 @@ export async function POST(req: Request) {
       data: {
         amount: deposit.amount,
         type: "DEPOSIT",
+        refId: deposit.id,
         description: `Deposit of ${deposit.id}`,
         status: "PENDING",
         statistics: {
@@ -154,7 +155,11 @@ export async function POST(req: Request) {
       });
     }
 
-    return NextResponse.json({ success: true,message : "Deposit successful", data: deposit });
+    return NextResponse.json({
+      success: true,
+      message: "Deposit successful",
+      data: deposit,
+    });
   } catch (error) {
     return NextResponse.json(
       {
