@@ -121,26 +121,6 @@ export async function PUT(req: NextRequest) {
     }
 
     if (deposit.status === "FAILED") {
-      const depositUpdate = await prisma.deposit.update({
-        where: {
-          id: deposit.id,
-        },
-        data: {
-          status: "FAILED",
-        },
-      });
-
-      if (!depositUpdate) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Deposit update failed",
-          },
-          {
-            status: 500,
-          }
-        );
-      }
 
       const transaction = await prisma.transaction.create({
         data: {
