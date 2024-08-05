@@ -120,7 +120,7 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const transaction: any = prisma.transaction.findFirst({
+    const transaction = prisma.transaction.findFirst({
       where: {
         refId: deposit.id,
       },
