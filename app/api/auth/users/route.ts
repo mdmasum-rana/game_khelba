@@ -81,10 +81,8 @@ export async function GET(request: NextRequest) {
                         deposit: true,
                         loginHistory: true,
                         referred: true,
-                        transaction: {
-                            include :{
-                                orderBy : "desc"
-                            }
+                        transaction: orderBy: {
+                            createdAt: "desc",
                         },
                     },
                 },
