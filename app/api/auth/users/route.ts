@@ -77,7 +77,10 @@ export async function GET(request: NextRequest) {
         },
         referredBy: true,
         players: true,
-      },
+      
+      },orderBy :{
+        createdAt : "desc"
+      }
     });
 
     if (!user) {
