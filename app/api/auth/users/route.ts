@@ -61,22 +61,32 @@ export async function GET(request: NextRequest) {
               include: {
                 teams: {
                   include: {
-                    players: true,
+                    players: {orderBy :{
+        createdAt : "desc"},
                   },
                 },
-                game: true,
-                winnersPrize: true,
-                creator: true,
+                game: {orderBy :{
+        createdAt : "desc"},
+                winnersPrize: {orderBy :{
+        createdAt : "desc"},
+                creator: {orderBy :{
+        createdAt : "desc"},
               },
             },
-            deposit: true,
-            loginHistory: true,
-            referred: true,
-            transaction: true,
+            deposit: {orderBy :{
+        createdAt : "desc"},
+            loginHistory: {orderBy :{
+        createdAt : "desc"},
+            referred: {orderBy :{
+        createdAt : "desc"},
+            transaction: {orderBy :{
+        createdAt : "desc"},
           },
         },
-        referredBy: true,
-        players: true,
+        referredBy: {orderBy :{
+        createdAt : "desc"},
+        players: {orderBy :{
+        createdAt : "desc"},
       
       },orderBy :{
         createdAt : "desc"
@@ -110,22 +120,30 @@ export async function GET(request: NextRequest) {
             include: {
               teams: {
                 include: {
-                  players: true,
+                  players: {orderBy :{
+        createdAt : "desc"},
                 },
               },
               game: true,
-              winnersPrize: true,
-              creator: true,
+              winnersPrize: {orderBy :{
+        createdAt : "desc"},
+              creator: {orderBy :{
+        createdAt : "desc"},
             },
           },
-          deposit: true,
-          loginHistory: true,
+          deposit: {orderBy :{
+        createdAt : "desc"},
+          loginHistory: {orderBy :{
+        createdAt : "desc"},
           referred: true,
-          transaction: true,
+          transaction: {orderBy :{
+        createdAt : "desc"},
         },
       },
-      referredBy: true,
-      createdTournaments: true,
+      referredBy: {orderBy :{
+        createdAt : "desc"},
+      createdTournaments: {orderBy :{
+        createdAt : "desc"},
     },
     orderBy: {
       createdAt: "desc",
