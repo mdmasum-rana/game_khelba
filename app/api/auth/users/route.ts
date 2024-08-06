@@ -82,7 +82,9 @@ export async function GET(request: NextRequest) {
                         loginHistory: true,
                         referred: true,
                         transaction: {
-                            orderBy: "desc",
+                            include :{
+                                orderBy : "desc"
+                            }
                         },
                     },
                 },
