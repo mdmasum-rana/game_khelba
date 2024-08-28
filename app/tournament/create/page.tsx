@@ -20,6 +20,7 @@ const TournamentCreate = () => {
     startAt: new Date(),
     ongoingAt: new Date(),
     type: "DUO",
+    creatorId:"66b0eb8dbef51b208b3ac85e",
     winnerPrices: [
       {
         position: 1,
