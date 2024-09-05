@@ -30,11 +30,19 @@ export default function CreateTournament() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value, type, checked } = e.target;
-    setFormState(prevState => ({
-      ...prevState,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
+    const { name, value, type, checked } = e.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+    if (type === 'checkbox') {
+      setFormState(prevState => ({
+        ...prevState,
+        [name]: checked,
+      }));
+    } else {
+      setFormState(prevState => ({
+        ...prevState,
+        [name]: value,
+      }));
+    }
   };
 
   const handleWinnerPriceChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
