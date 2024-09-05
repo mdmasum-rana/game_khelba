@@ -30,12 +30,22 @@ export default function CreateTournament() {
 
   // Handle change in input fields
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value, type, checked } = e.target;
+  const { name, value, type, checked } = e.target;
+
+  // Handle different input types correctly
+  if (type === 'checkbox') {
     setFormState(prevState => ({
       ...prevState,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]: checked,
     }));
-  };
+  } else {
+    setFormState(prevState => ({
+      ...prevState,
+      [name]: value,
+    }));
+  }
+};
+
 
   // Handle adding/removing winner price fields
   const handleWinnerPriceChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
