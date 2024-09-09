@@ -80,13 +80,13 @@ const TournamentCreate = () => {
 
     const formattedFormData = {
     ...formData,
-    prizePool: parseFloat(formData.prizePool),
-    perKill: parseFloat(formData.perKill),
-    entryFee: parseFloat(formData.entryFee),
-    maxPlayers: parseInt(formData.maxPlayers, 10),
+    prizePool: formData.prizePool.toString(),
+    perKill: formData.perKill.toString(),
+    entryFee: formData.entryFee.toString(),
+    maxPlayers: formData.maxPlayers.toString(),
     winnerPrices: formData.winnerPrices.map(wp => ({
-      position: parseInt(wp.position, 10),
-      amount: parseFloat(wp.amount),
+      position: wp.position.toString(),
+      amount: wp.amount.toString(),
     })),
   };
 
