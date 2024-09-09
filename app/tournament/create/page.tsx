@@ -22,6 +22,7 @@ interface TournamentRequest {
   ongoingAt: string;
   startAt: string;
   gameId: string;
+  creatorId: string;
 }
 
 const TournamentCreate = () => {
