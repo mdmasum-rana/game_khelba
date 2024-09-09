@@ -78,6 +78,18 @@ const TournamentCreate = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    const formattedFormData = {
+    ...formData,
+    prizePool: parseFloat(formData.prizePool),
+    perKill: parseFloat(formData.perKill),
+    entryFee: parseFloat(formData.entryFee),
+    maxPlayers: parseInt(formData.maxPlayers, 10),
+    winnerPrices: formData.winnerPrices.map(wp => ({
+      position: parseInt(wp.position, 10),
+      amount: parseFloat(wp.amount),
+    })),
+  };
+
     try {
       const response = await fetch("https://game-khelba.vercel.app/api/tournaments/create", {
         method: "POST",
@@ -86,7 +98,7 @@ const TournamentCreate = () => {
           "x-api-key": "qwer", // Replace with your API key or use a dynamic method to get it
           "x-creator-id": formData.creatorId // Replace with your creator ID or use a dynamic method to get it
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(formattedFormData),
       });
 
       const result = await response.json();
