@@ -49,7 +49,6 @@ const TournamentCreate = () => {
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const router = useRouter();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -95,7 +94,7 @@ const TournamentCreate = () => {
       if (response.ok) {
         setSuccess("Tournament created successfully.");
         setError(null);
-        router.push("/success"); // Redirect to a success page or wherever needed
+        // Redirect to a success page or wherever needed
       } else {
         setSuccess(null);
         setError(result.message);
