@@ -1,201 +1,222 @@
 "use client";
 
-import { useState } from 'react';
+import { useState } from "react";
+import { useRouter } from "next/router";
 
-// Define the initial form state
-const initialFormState = {
-  title: '',
-  description: '',
-  banner: '',
-  rules: '',
-  prizePool: '',
-  winnerPrices: [{ position: '', amount: '' }],
-  perKill: '',
-  entryFee: '',
-  maxPlayers: '',
-  type: 'SOLO',
-  map: '',
-  platform: '',
-  version: '',
-  matchType: '',
-  status: '',
-  ongoingAt: '',
-  startAt: '',
-  gameId: '',
-};
+interface TournamentRequest {
+  title: string;
+  description: string;
+  banner: string;
+  rules: string;
+  prizePool: number;
+  winnerPrices: { position: number; amount: number }[];
+  perKill: number;
+  entryFee: number;
+  maxPlayers: number;
+  type: "SOLO" | "DUO" | "SQUAD";
+  map?: string;
+  platform?: string;
+  version?: string;
+  matchType?: string;
+  status?: string;
+  ongoingAt: string;
+  startAt: string;
+  gameId: string;
+}
 
-export default function CreateTournament() {
-  const [formState, setFormState] = useState(initialFormState);
-  const [errors, setErrors] = useState<any>({});
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+const TournamentCreate = () => {
+  const [formData, setFormData] = useState<TournamentRequest>({
+    title: "",
+    description: "",
+    banner: "",
+    rules: "",
+    prizePool: 0,
+    winnerPrices: [{ position: 1, amount: 0 }],
+    perKill: 0,
+    entryFee: 0,
+    maxPlayers: 0,
+    type: "SOLO",
+    map: "",
+    platform: "",
+    version: "",
+    matchType: "",
+    status: "",
+    ongoingAt: "",
+    startAt: "",
+    gameId: "",
+    creatorId:""
+  });
+
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const router = useRouter();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value, type, checked } = e.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-
-    if (type === 'checkbox') {
-      setFormState(prevState => ({
-        ...prevState,
-        [name]: checked,
-      }));
-    } else {
-      setFormState(prevState => ({
-        ...prevState,
-        [name]: value,
-      }));
-    }
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
-  const handleWinnerPriceChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleArrayChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     const { name, value } = e.target;
-    const newWinnerPrices = [...formState.winnerPrices];
-    newWinnerPrices[index] = { ...newWinnerPrices[index], [name]: value };
-    setFormState(prevState => ({ ...prevState, winnerPrices: newWinnerPrices }));
+    const updatedWinnerPrices = [...formData.winnerPrices];
+    updatedWinnerPrices[index] = { ...updatedWinnerPrices[index], [name]: value };
+    setFormData(prev => ({
+      ...prev,
+      winnerPrices: updatedWinnerPrices
+    }));
   };
 
   const addWinnerPrice = () => {
-    setFormState(prevState => ({
-      ...prevState,
-      winnerPrices: [...prevState.winnerPrices, { position: '', amount: '' }],
+    setFormData(prev => ({
+      ...prev,
+      winnerPrices: [...prev.winnerPrices, { position: prev.winnerPrices.length + 1, amount: 0 }]
     }));
   };
 
-  const removeWinnerPrice = (index: number) => {
-    setFormState(prevState => ({
-      ...prevState,
-      winnerPrices: prevState.winnerPrices.filter((_, i) => i !== index),
-    }));
-  };
-
-  const validateForm = () => {
-    const newErrors: any = {};
-    if (!formState.title) newErrors.title = 'Title is required';
-    if (!formState.description) newErrors.description = 'Description is required';
-    if (!formState.banner || !/^https?:\/\//.test(formState.banner)) newErrors.banner = 'Banner must be a valid URL';
-    if (!formState.rules) newErrors.rules = 'Rules are required';
-    if (isNaN(Number(formState.prizePool)) || Number(formState.prizePool) <= 0) newErrors.prizePool = 'Prize pool must be a positive number';
-    if (formState.winnerPrices.some(p => isNaN(Number(p.position)) || isNaN(Number(p.amount)))) newErrors.winnerPrices = 'Winner prices must be valid';
-    if (isNaN(Number(formState.perKill)) || Number(formState.perKill) <= 0) newErrors.perKill = 'Per kill amount must be a positive number';
-    if (isNaN(Number(formState.entryFee)) || Number(formState.entryFee) <= 0) newErrors.entryFee = 'Entry fee must be a positive number';
-    if (isNaN(Number(formState.maxPlayers)) || Number(formState.maxPlayers) < 2) newErrors.maxPlayers = 'At least two players are required';
-    if (!['SOLO', 'DUO', 'SQUAD'].includes(formState.type)) newErrors.type = 'Invalid tournament type';
-    if (new Date(formState.ongoingAt).toString() === 'Invalid Date') newErrors.ongoingAt = 'Invalid date for ongoingAt';
-    if (new Date(formState.startAt).toString() === 'Invalid Date') newErrors.startAt = 'Invalid date for startAt';
-    if (!formState.gameId) newErrors.gameId = 'Game ID is required';
-
-    return newErrors;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formErrors = validateForm();
-    if (Object.keys(formErrors).length > 0) {
-      setErrors(formErrors);
-      return;
-    }
 
     try {
-      const response = await fetch('/api/tournament', {
-        method: 'POST',
+      const response = await fetch("/api/tournament", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': 'your-api-key', // Replace with actual API key
-          'x-creator-id': 'creator-id-placeholder', // Replace with actual creator ID
+          "Content-Type": "application/json",
+          "x-api-key": "qwer", // Replace with your API key or use a dynamic method to get it
+          "x-creator-id": formData.creatorId // Replace with your creator ID or use a dynamic method to get it
         },
-        body: JSON.stringify(formState),
+        body: JSON.stringify(formData),
       });
 
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.message || 'An error occurred');
-      }
+      const result = await response.json();
 
-      alert('Tournament created successfully!');
-    } catch (error) {
-      setErrorMessage(error.message || 'An error occurred while creating the tournament.');
+      if (response.ok) {
+        setSuccess("Tournament created successfully.");
+        setError(null);
+        router.push("/success"); // Redirect to a success page or wherever needed
+      } else {
+        setSuccess(null);
+        setError(result.message);
+      }
+    } catch (err) {
+      setSuccess(null);
+      setError("An error occurred while creating the tournament.");
     }
   };
 
   return (
     <div>
       <h1>Create Tournament</h1>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      {success && <p style={{ color: "green" }}>{success}</p>}
       <form onSubmit={handleSubmit}>
-        {[
-          { label: 'Title', name: 'title', type: 'text' },
-          { label: 'Description', name: 'description', type: 'textarea' },
-          { label: 'Banner URL', name: 'banner', type: 'url' },
-          { label: 'Rules', name: 'rules', type: 'textarea' },
-          { label: 'Prize Pool', name: 'prizePool', type: 'number' },
-          { label: 'Per Kill', name: 'perKill', type: 'number' },
-          { label: 'Entry Fee', name: 'entryFee', type: 'number' },
-          { label: 'Max Players', name: 'maxPlayers', type: 'number' },
-          { label: 'Map', name: 'map', type: 'text' },
-          { label: 'Platform', name: 'platform', type: 'text' },
-          { label: 'Version', name: 'version', type: 'text' },
-          { label: 'Match Type', name: 'matchType', type: 'text' },
-          { label: 'Status', name: 'status', type: 'text' },
-          { label: 'Game ID', name: 'gameId', type: 'text' },
-        ].map(({ label, name, type }) => (
-          <div key={name}>
-            <label>{label}</label>
-            {type === 'textarea' ? (
-              <textarea name={name} value={formState[name]} onChange={handleChange} />
-            ) : (
-              <input type={type} name={name} value={formState[name]} onChange={handleChange} />
-            )}
-            {errors[name] && <p>{errors[name]}</p>}
-          </div>
-        ))}
-        
-        <div>
-          <label>Winner Prices</label>
-          {formState.winnerPrices.map((winnerPrice, index) => (
-            <div key={index}>
+        <label>
+          Title:
+          <input type="text" name="title" value={formData.title} onChange={handleChange} required />
+        </label>
+        <label>
+          Description:
+          <textarea name="description" value={formData.description} onChange={handleChange} required />
+        </label>
+        <label>
+          Banner URL:
+          <input type="text" name="banner" value={formData.banner} onChange={handleChange} required />
+        </label>
+        <label>
+          Rules:
+          <textarea name="rules" value={formData.rules} onChange={handleChange} required />
+        </label>
+        <label>
+          Prize Pool:
+          <input type="number" name="prizePool" value={formData.prizePool} onChange={handleChange} required />
+        </label>
+        {formData.winnerPrices.map((winnerPrice, index) => (
+          <div key={index}>
+            <label>
+              Winner Position:
               <input
                 type="number"
                 name="position"
                 value={winnerPrice.position}
-                onChange={e => handleWinnerPriceChange(index, e)}
-                placeholder={`Position ${index + 1}`}
+                onChange={(e) => handleArrayChange(e, index)}
+                required
               />
+            </label>
+            <label>
+              Winner Amount:
               <input
                 type="number"
                 name="amount"
                 value={winnerPrice.amount}
-                onChange={e => handleWinnerPriceChange(index, e)}
-                placeholder={`Amount ${index + 1}`}
+                onChange={(e) => handleArrayChange(e, index)}
+                required
               />
-              <button type="button" onClick={() => removeWinnerPrice(index)}>Remove</button>
-            </div>
-          ))}
-          <button type="button" onClick={addWinnerPrice}>Add Winner Price</button>
-          {errors.winnerPrices && <p>{errors.winnerPrices}</p>}
-        </div>
-
-        <div>
-          <label>Type</label>
-          <select name="type" value={formState.type} onChange={handleChange}>
+            </label>
+          </div>
+        ))}
+        <button type="button" onClick={addWinnerPrice}>Add Winner Price</button>
+        <label>
+          Per Kill:
+          <input type="number" name="perKill" value={formData.perKill} onChange={handleChange} required />
+        </label>
+        <label>
+          Entry Fee:
+          <input type="number" name="entryFee" value={formData.entryFee} onChange={handleChange} required />
+        </label>
+        <label>
+          Max Players:
+          <input type="number" name="maxPlayers" value={formData.maxPlayers} onChange={handleChange} required />
+        </label>
+        <label>
+          Type:
+          <select name="type" value={formData.type} onChange={handleChange} required>
             <option value="SOLO">SOLO</option>
             <option value="DUO">DUO</option>
             <option value="SQUAD">SQUAD</option>
           </select>
-          {errors.type && <p>{errors.type}</p>}
-        </div>
-
-        <div>
-          <label>Ongoing At</label>
-          <input type="datetime-local" name="ongoingAt" value={formState.ongoingAt} onChange={handleChange} />
-          {errors.ongoingAt && <p>{errors.ongoingAt}</p>}
-        </div>
-
-        <div>
-          <label>Start At</label>
-          <input type="datetime-local" name="startAt" value={formState.startAt} onChange={handleChange} />
-          {errors.startAt && <p>{errors.startAt}</p>}
-        </div>
-
+        </label>
+        <label>
+          Map:
+          <input type="text" name="map" value={formData.map || ""} onChange={handleChange} />
+        </label>
+        <label>
+          Platform:
+          <input type="text" name="platform" value={formData.platform || ""} onChange={handleChange} />
+        </label>
+        <label>
+          Version:
+          <input type="text" name="version" value={formData.version || ""} onChange={handleChange} />
+        </label>
+        <label>
+          Match Type:
+          <input type="text" name="matchType" value={formData.matchType || ""} onChange={handleChange} />
+        </label>
+        <label>
+          Status:
+          <input type="text" name="status" value={formData.status || ""} onChange={handleChange} />
+        </label>
+        <label>
+          Ongoing At:
+          <input type="datetime-local" name="ongoingAt" value={formData.ongoingAt} onChange={handleChange} required />
+        </label>
+        <label>
+          Start At:
+          <input type="datetime-local" name="startAt" value={formData.startAt} onChange={handleChange} required />
+        </label>
+        <label>
+          Game ID:
+          <input type="text" name="gameId" value={formData.gameId} onChange={handleChange} required />
+        </label>
+        <label>
+          Creator ID:
+          <input type="text" name="creatorId" value={formData.creatorId} onChange={handleChange} required />
+        </label>
         <button type="submit">Create Tournament</button>
-        {errorMessage && <p>{errorMessage}</p>}
       </form>
     </div>
   );
-}
+};
+
+export default TournamentCreate;
