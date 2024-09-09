@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/router";
 
 interface TournamentRequest {
   title: string;
@@ -81,7 +80,7 @@ const TournamentCreate = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch("/api/tournament", {
+      const response = await fetch("https://game-khelba.vercel.app/api/tournaments/create", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
