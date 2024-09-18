@@ -68,7 +68,7 @@ import { useEffect, useState } from "react";
                     </tr>
                 </thead>
                 <tbody>
-                    {withdraws.map((withdraw: any) => (
+                    {withdraws && withdraws.length > 0 && withdraws.map((withdraw: any) => (
                         <tr key={withdraw.id}>
                             <td className="px-6 py-4 font-medium">{withdraw.id}</td>
                             <td className="px-6 py-4">{withdraw.user}</td>
