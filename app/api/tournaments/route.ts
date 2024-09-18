@@ -38,6 +38,9 @@ export async function GET(request: NextRequest) {
       const tournaments = await prisma.tournaments.findMany({
         where: {
           status: "ONGOING",
+          startAt: {
+            gte: new Date(),
+          }
         },
         include: {
           teams: {
