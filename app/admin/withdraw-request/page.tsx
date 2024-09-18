@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from "react";
 
-export const WithdrawRequest = () => {
+ const WithdrawRequest = () => {
     const [withdraws, setWithdraws] = useState([null]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -55,7 +55,9 @@ export const WithdrawRequest = () => {
     return ( 
         <div>
             <h1>Withdraw Request</h1>
-            <table className="w-full text-sm text-left text-gray-500">
+            {loading && <p>Loading...</p>}
+            {error && <p>{error}</p>}
+            <table  className="w-full text-sm text-left text-gray-500">
                 <thead className="text-xs text-gray-700 uppercase bg-gray-50">
                     <tr className="bg-white border-b">
                         <th className="px-6 py-3">id</th>
@@ -93,3 +95,5 @@ export const WithdrawRequest = () => {
         </div>
     );
 }
+
+export default WithdrawRequest;
