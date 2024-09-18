@@ -81,7 +81,7 @@ export async function POST(req: Request) {
     );
   }
 
-  if (!user.isVerified) {
+  if (!user.emailVerified) {
     return NextResponse.json(
       {
         success: false,
