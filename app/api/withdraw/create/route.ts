@@ -194,6 +194,29 @@ export async function POST(req: Request) {
       );
     }
 
+    const update = await prisma.user.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        balance : {
+          decrement: withdraw.amount
+        },
+      },
+    });
+
+    if (!update) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Withdraw failed",
+        },
+        {
+          status: 401,
+        } 
+      );
+    }
+
     return NextResponse.json({
       success: true,
       message: "Withdraw successful",
