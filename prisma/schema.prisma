@@ -165,12 +165,14 @@ model Statistics {
     user         User[]
     topUp        TopUp[]
     deposit      Deposit[]
+    withdraw  Withdraw[]
     transaction  Transaction[]
     referred     Referral[]
     loginHistory LoginHistory[]
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+    createdAt DateTime   @default(now())
+    updatedAt DateTime   @updatedAt
+    
 }
 
 model Transaction {
@@ -219,6 +221,20 @@ model Banner {
 }
 
 model Deposit {
+    id            String            @id @default(auto()) @map("_id") @db.ObjectId
+    amount        Int
+    status        TransactionStatus @default(PENDING)
+    type          DepositType
+    transactionId String?
+    number        String?
+    uid           String?
+    createdAt     DateTime          @default(now())
+    updatedAt     DateTime          @updatedAt
+    statistics    Statistics?       @relation(fields: [statisticsId], references: [id])
+    statisticsId  String?           @db.ObjectId
+}
+
+model Withdraw {
     id            String            @id @default(auto()) @map("_id") @db.ObjectId
     amount        Int
     status        TransactionStatus @default(PENDING)
