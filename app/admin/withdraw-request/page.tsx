@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 const WithdrawRequest = () => {
-  const [withdraws, setWithdraws] = useState([null]);
+  const [withdraws, setWithdraws] : any = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -30,7 +30,7 @@ const WithdrawRequest = () => {
         setLoading(false);
       });
 
-      console.log(withdraws);
+    console.log(withdraws);
   }, [withdraws]);
 
   const actionSubmit = async (action: string, id: string) => {
@@ -98,36 +98,37 @@ const WithdrawRequest = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 bg-white">
-            { withdraws &&withdraws.map((item: any) => (
-              <tr key={item.id}>
-                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                  {item.id}
-                </td>
-                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                  {item.amount}
-                </td>
-                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                  {item.type}
-                </td>
-                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                  {item.status}
-                </td>
-                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 space-x-2 self-center">
-                  <button
-                    className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                    onClick={() => actionSubmit("COMPLETED", item.id)}
-                  >
-                    Approve
-                  </button>
-                  <button
-                    className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
-                    onClick={() => actionSubmit("FAILED", item.id)}
-                  >
-                    Reject
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {withdraws &&
+              withdraws.map((item: any) => (
+                <tr key={item.id}>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {item.id}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {item.amount}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {item.type}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {item.status}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 space-x-2 self-center">
+                    <button
+                      className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                      onClick={() => actionSubmit("COMPLETED", item.id)}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+                      onClick={() => actionSubmit("FAILED", item.id)}
+                    >
+                      Reject
+                    </button>
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       )}
