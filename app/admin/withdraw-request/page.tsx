@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 const WithdrawRequest = () => {
-  const [withdraws, setWithdraws] = useState(null);
+  const [withdraws, setWithdraws] = useState([null]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
