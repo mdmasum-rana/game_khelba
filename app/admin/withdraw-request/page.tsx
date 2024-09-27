@@ -98,7 +98,7 @@ const WithdrawRequest = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 bg-white">
-            {withdraws.map((item: any) => (
+            { withdraws &&withdraws.map((item: any) => (
               <tr key={item.id}>
                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                   {item.id}
