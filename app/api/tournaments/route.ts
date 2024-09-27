@@ -149,6 +149,13 @@ export async function GET(request: NextRequest) {
         take: limit ? parseInt(limit) : undefined,
       });
 
+      if (!tournaments) {
+        return NextResponse.json({
+          success: false,
+          message: "Tournaments not found",
+        });
+      }
+
       return NextResponse.json({
         success: true,
         message: "Tournaments fetched successfully",
