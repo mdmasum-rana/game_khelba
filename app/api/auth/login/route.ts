@@ -5,7 +5,6 @@ import { headers } from "next/headers";
 import isVerified from "../../../../libs/verify.key";
 import jwt from "jsonwebtoken";
 import { NextApiRequest } from "next";
-import requestIp from "request-ip";
 
 export async function POST(request: Request, req: NextApiRequest) {
   const apiKey = headers().get("x-api-key") || "";
@@ -105,9 +104,8 @@ export async function POST(request: Request, req: NextApiRequest) {
       {
         status: 200,
         headers: {
-          "Set-Cookie": `jwt-token=${token}; HttpOnly; SameSite=Strict; Max-Age=${
-            60 * 60 * 24 * 30
-          }; Path=/; Secure=${process.env.NODE_ENV === "production"}`,
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
         },
       }
     );

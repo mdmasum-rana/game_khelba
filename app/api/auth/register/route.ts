@@ -9,6 +9,7 @@ import {
   validateUsername,
 } from "@/libs/validator.field";
 import generateReferralCode from "@/libs/generateReferCode";
+import jwt from "jsonwebtoken";
 
 export async function POST(req: Request) {
   const apiKey = headers().get("x-api-key") || "";
@@ -147,13 +148,23 @@ export async function POST(req: Request) {
       }
     }
 
+    const token = jwt.sign(
+      {
+        userId: user.id,
+      },
+      process.env.JWT_SECRET || "",
+      {
+        expiresIn: "30d",
+      }
+    );
+
     return NextResponse.json(
       {
         success: true,
         message: "User created successfully",
         data: user,
       },
-      { status: 201 }
+      { status: 201, headers: { Authorization: `Bearer ${token}` } }
     );
   } catch (error) {
     if ((error as Error).message.includes("username")) {
