@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
   const version = searchParams.get("version");
   const platform = searchParams.get("platform");
   const matchType = searchParams.get("matchType");
+  const gameId = searchParams.get("gameId");
 
   const apiKey = headers().get("x-api-key") || "";
 
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
           status: "ONGOING",
           startAt: {
             gte: new Date(),
-          }
+          },
         },
         include: {
           teams: {
@@ -99,6 +100,13 @@ export async function GET(request: NextRequest) {
       where = {
         ...where,
         status: status,
+      };
+    }
+
+    if (gameId) {
+      where = {
+        ...where,
+        gameId: gameId,
       };
     }
 
