@@ -141,6 +141,9 @@ export async function GET(request: NextRequest) {
         orderBy: {
           createdAt: "desc",
         },
+        include: {
+          teams: true,
+        },
       });
 
       if (!tournaments) {
@@ -172,6 +175,9 @@ export async function GET(request: NextRequest) {
       where: {
         id: id,
       },
+      include: {
+        teams: true,
+      },
     });
 
     if (!tournament) {
@@ -186,7 +192,6 @@ export async function GET(request: NextRequest) {
       message: "Tournament fetched successfully",
       data: tournament,
     });
-
   } catch (error) {
     return NextResponse.json({
       success: false,
