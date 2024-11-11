@@ -104,8 +104,8 @@ export async function POST(request: Request, req: NextApiRequest) {
       {
         status: 201,
         headers: {
-          "Set-Cookie": `Authorization=Bearer ${token}; Path=/; HttpOnly; Secure; Max-Age=2592000`,
-        }, // 30 days in seconds
+          Authorization: `Bearer ${token}`,
+        }, 
       }
     );
   } catch (error) {

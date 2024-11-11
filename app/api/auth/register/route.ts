@@ -145,7 +145,7 @@ export async function POST(req: Request) {
       {
         status: 201,
         headers: {
-          "Set-Cookie": `Authorization=Bearer ${token}; Path=/; HttpOnly; Secure; Max-Age=2592000`,
+          Authorization: `Bearer ${token}`,
         },
       }
     );
