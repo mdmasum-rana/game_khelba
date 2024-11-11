@@ -143,6 +143,7 @@ export async function GET(request: NextRequest) {
         },
         include: {
           winnersPrize: true,
+          game : true,
         },
       });
 
@@ -174,6 +175,10 @@ export async function GET(request: NextRequest) {
     const tournament = await prisma.tournaments.findUnique({
       where: {
         id: id,
+      },
+      include: {
+        winnersPrize: true,
+        game : true,
       },
     });
 
