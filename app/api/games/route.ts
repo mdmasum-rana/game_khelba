@@ -1,54 +1,90 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/libs/prisma.db";
+import { headers } from "next/headers";
+import isVerified from "@/libs/verify.key";
 
 export async function GET(request: NextRequest) {
-    const searchParams = request.nextUrl.searchParams;
-    const id = searchParams.get("id");
+  const searchParams = request.nextUrl.searchParams;
+  const id = searchParams.get("id");
+
+  const page = searchParams.get("page") || "1";
+  const limit = searchParams.get("limit") || "10";
+
+  const pageInt = parseInt(page, 10);
+  const limitInt = parseInt(limit, 10);
+
+  const apiKey = headers().get("x-api-key") || "";
+
+  if (!isVerified(apiKey)) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid API key",
+      },
+      {
+        status: 401,
+      }
+    );
+  }
 
   try {
-    if (id){
-        const game = await prisma.game.findUnique({
-            where: {
-                id: id
-            },
-            include: {
-                tournaments: true
-            }
-        });
-
-        if (!game) {
-            return NextResponse.json({
-                success: false,
-                message: "Game not found"
-            }, {
-                status: 404
-            });
-        }
-
-        return NextResponse.json({
-            success: true,
-            data: game
-        });
+    if (id) {
+      const game = await prisma.game.findUnique({
+        where: {
+          id: id as string,
+        },
+      });
+      if (!game) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Game not found",
+          },
+          {
+            status: 404,
+          }
+        );
+      }
+      return NextResponse.json({
+        success: true,
+        data: game,
+      });
     }
 
-    const game = await prisma.game.findMany({
-        include: {
-            tournaments: true
-        },orderBy: {
-            updatedAt: "desc"
-        }
+    const gamesCount = await prisma.game.count();
+
+    const games = await prisma.game.findMany({
+      skip: (pageInt - 1) * limitInt,
+      take: limitInt,
+      orderBy: {
+        tournaments: {
+          _count: "desc",
+        },
+      },
     });
 
     return NextResponse.json({
-        success: true,
-        data: game
+      success: true,
+      data: games,
+      pagination: {
+        total_records: gamesCount,
+        current_page: pageInt,
+        per_page: limitInt,
+        total_pages: Math.ceil(gamesCount / limitInt),
+        next_page:
+          pageInt < Math.ceil(gamesCount / limitInt) ? pageInt + 1 : null,
+        prev_page: pageInt > 1 ? pageInt - 1 : null,
+      },
     });
   } catch (error) {
-    return NextResponse.json({
+    return NextResponse.json(
+      {
         success: false,
-        message:(error as Error).message
-    }, {
-        status: 500
-    });
+        message: (error as Error).message || "Something went wrong",
+      },
+      {
+        status: 500,
+      }
+    );
   }
 }

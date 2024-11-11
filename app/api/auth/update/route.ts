@@ -21,13 +21,14 @@ export async function PUT(req: NextRequest) {
     );
   }
 
-  const jwt_token = headers().get("jwt-token");
+  const authorization =
+    headers().get("Authorization")?.replace("Bearer ", "") || "";
 
-  if (!jwt_token) {
+  if (!authorization) {
     return NextResponse.json(
       {
         success: false,
-        message: "Missing JWT token",
+        message: "Missing Authorization token",
       },
       {
         status: 400,
@@ -36,33 +37,9 @@ export async function PUT(req: NextRequest) {
   }
 
   try {
-    const {
-      email,
-      avatar,
-      phoneNumber,
-      bio,
-      socialLinks,
-      password,
-      balance,
-      turnover,
-    } = body;
-
-    let decoded;
-    try {
-      decoded = jwt.verify(jwt_token, process.env.JWT_SECRET as string);
-    } catch (error) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Invalid JWT token",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
-
+    const decoded = jwt.verify(authorization, process.env.JWT_SECRET as string);
     const { userId } = decoded as { userId: string };
+
     if (!userId) {
       return NextResponse.json(
         {
@@ -75,7 +52,7 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const user: any = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: {
         id: userId,
       },
@@ -87,54 +64,47 @@ export async function PUT(req: NextRequest) {
           success: false,
           message: "User not found",
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
-    let hashedPassword: any;
+    const { email, phoneNumber, avatar, socialLinks, bio, password } = body;
 
+    let hashedPassword = null;
     if (password) {
-      hashedPassword = await bcrypt.hash(password, 10);
+      hashedPassword = bcrypt.hashSync(password, 10);
     }
 
-    const updateUser = await prisma.user.update({
+    const updatedUser = await prisma.user.update({
       where: {
         id: userId,
       },
       data: {
-        email: email,
-        avatar: avatar,
-        phoneNumber: phoneNumber,
-        bio: bio,
-        socialLinks: socialLinks,
-        password: hashedPassword,
-        balance: balance,
-        turnover: turnover,
+        email,
+        phoneNumber,
+        avatar,
+        socialLinks,
+        bio,
+        password: hashedPassword || user.password,
       },
     });
 
-    if (!updateUser) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "User update failed",
-        },
-        { status: 400 }
-      );
-    }
-
     return NextResponse.json({
       success: true,
-      messsage: "User update suceessfully complete",
-      data: updateUser,
+      message: "User updated successfully",
+      data: updatedUser,
     });
   } catch (error) {
     return NextResponse.json(
       {
         success: false,
-        message: (error as Error).message,
+        message: (error as Error).message || "Something went wrong",
       },
-      { status: 500 }
+      {
+        status: 400,
+      }
     );
   }
 }

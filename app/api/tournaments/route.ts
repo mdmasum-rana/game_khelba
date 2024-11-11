@@ -10,7 +10,6 @@ export async function GET(request: NextRequest) {
 
   const recentlyStarted: boolean =
     searchParams.get("recentlyStarted") === "true";
-  const limit = searchParams.get("limit");
   const entryFeeRange = searchParams.get("entryFee");
   const type = searchParams.get("type");
   const status = searchParams.get("status");
@@ -18,6 +17,12 @@ export async function GET(request: NextRequest) {
   const platform = searchParams.get("platform");
   const matchType = searchParams.get("matchType");
   const gameId = searchParams.get("gameId");
+
+  const page = searchParams.get("page") || "1";
+  const limit = searchParams.get("limit") || "10";
+
+  const pageInt = parseInt(page, 10);
+  const limitInt = parseInt(limit, 10);
 
   const apiKey = headers().get("x-api-key") || "";
 
@@ -36,27 +41,13 @@ export async function GET(request: NextRequest) {
 
   try {
     if (recentlyStarted) {
-      const tournaments = await prisma.tournaments.findMany({
+      const tournaments = await prisma.tournaments.findFirst({
         where: {
           status: "ONGOING",
           startAt: {
             gte: new Date(),
           },
         },
-        include: {
-          teams: {
-            include: {
-              players: {
-                include: {
-                  player: true,
-                },
-              },
-            },
-          },
-          game: true,
-          winnersPrize: true,
-        },
-
         orderBy: {
           startAt: "asc",
         },
@@ -139,22 +130,17 @@ export async function GET(request: NextRequest) {
     }
 
     if (!id) {
+      const tournamentsCount = await prisma.tournaments.count({
+        where: where,
+      });
+
       const tournaments = await prisma.tournaments.findMany({
         where: where,
-        include: {
-          teams: {
-            include: {
-              players: {
-                include: {
-                  player: true,
-                },
-              },
-            },
-          },
-          game: true,
-          winnersPrize: true,
+        take: limitInt,
+        skip: (pageInt - 1) * limitInt,
+        orderBy: {
+          createdAt: "desc",
         },
-        take: limit ? parseInt(limit) : undefined,
       });
 
       if (!tournaments) {
@@ -168,44 +154,43 @@ export async function GET(request: NextRequest) {
         success: true,
         message: "Tournaments fetched successfully",
         data: tournaments,
+        pagination: {
+          total_records: tournamentsCount,
+          current_page: pageInt,
+          per_page: limitInt,
+          total_pages: Math.ceil(tournamentsCount / limitInt),
+          next_page:
+            pageInt < Math.ceil(tournamentsCount / limitInt)
+              ? pageInt + 1
+              : null,
+          prev_page: pageInt > 1 ? pageInt - 1 : null,
+        },
       });
     }
 
-    const tournaments = await prisma.tournaments.findUnique({
+    const tournament = await prisma.tournaments.findUnique({
       where: {
         id: id,
       },
-      include: {
-        teams: {
-          include: {
-            players: {
-              include: {
-                player: true,
-              },
-            },
-          },
-        },
-        game: true,
-        winnersPrize: true,
-      },
     });
 
-    if (!tournaments) {
+    if (!tournament) {
       return NextResponse.json({
         success: false,
         message: "Tournament not found",
       });
     }
+
     return NextResponse.json({
       success: true,
       message: "Tournament fetched successfully",
-      data: tournaments,
+      data: tournament,
     });
+
   } catch (error) {
     return NextResponse.json({
       success: false,
-      message: (error as Error).message,
-      error: error,
+      message: (error as Error).message || "Something went wrong",
     });
   }
 }

@@ -98,15 +98,14 @@ export async function POST(request: Request, req: NextApiRequest) {
     return NextResponse.json(
       {
         success: true,
-        message: "Login successful",
+        message: "User logged in successfully",
         data: userUpdate,
       },
       {
-        status: 200,
+        status: 201,
         headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+          "Set-Cookie": `Authorization=Bearer ${token}; Path=/; HttpOnly; Secure; Max-Age=2592000`,
+        }, // 30 days in seconds
       }
     );
   } catch (error) {

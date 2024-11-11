@@ -98,46 +98,24 @@ export async function POST(req: Request) {
     }
 
     if (referredByUser) {
-      const createReferral: any = await prisma.referral.create({
+      const createReferral = await prisma.referral.create({
         data: {
           code: referalCode,
+          isCompleted: false,
+          referredBy: {
+            connect: {
+              id: referredByUser.id,
+            },
+          },
           referred: {
             connect: {
               id: user.id,
-            },
-          },
-          referredBy: {
-            connect: {
-              id: referredByUser.statisticsId || "",
             },
           },
         },
       });
 
       if (!createReferral) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Failed to create user",
-          },
-          { status: 500 }
-        );
-      }
-
-      const referredUser = await prisma.user.update({
-        where: {
-          id: user.id,
-        },
-        data: {
-          referredBy: {
-            connect: {
-              id: createReferral.id,
-            },
-          },
-        },
-      });
-
-      if (!referredUser) {
         return NextResponse.json(
           {
             success: false,
@@ -164,7 +142,12 @@ export async function POST(req: Request) {
         message: "User created successfully",
         data: user,
       },
-      { status: 201, headers: { Authorization: `Bearer ${token}` } }
+      {
+        status: 201,
+        headers: {
+          "Set-Cookie": `Authorization=Bearer ${token}; Path=/; HttpOnly; Secure; Max-Age=2592000`,
+        },
+      }
     );
   } catch (error) {
     if ((error as Error).message.includes("username")) {
