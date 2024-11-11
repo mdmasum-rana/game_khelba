@@ -141,9 +141,6 @@ export async function GET(request: NextRequest) {
         orderBy: {
           createdAt: "desc",
         },
-        include: {
-          teams: true,
-        },
       });
 
       if (!tournaments) {
@@ -174,10 +171,7 @@ export async function GET(request: NextRequest) {
     const tournament = await prisma.tournaments.findUnique({
       where: {
         id: id,
-      },
-      include: {
-        teams: true,
-      },
+      }, 
     });
 
     if (!tournament) {

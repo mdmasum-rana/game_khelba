@@ -6,6 +6,7 @@ import isVerified from "@/libs/verify.key";
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const id = searchParams.get("id");
+  const tournamentsId = searchParams.get("tournamentsId");
 
   const page = searchParams.get("page") || "1";
   const limit = searchParams.get("limit") || "10";
@@ -51,9 +52,19 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    if (!tournamentsId) {
+      return NextResponse.json({
+        success: false,
+        message: "Tournament ID is required",
+      });
+    }
+
     const teamsCount = await prisma.teams.count();
 
     const teams = await prisma.teams.findMany({
+      where: {
+        tournamentsId: tournamentsId as string,
+      },
       skip: (pageInt - 1) * limitInt,
       take: limitInt,
       include: {
