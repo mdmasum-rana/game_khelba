@@ -59,11 +59,15 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const teamsCount = await prisma.teams.count();
+    const teamsCount = await prisma.teams.count({
+      where: {
+        tournamentsId: tournamentsId,
+      },
+    });
 
     const teams = await prisma.teams.findMany({
       where: {
-        tournamentsId: tournamentsId as string,
+        tournamentsId: tournamentsId,
       },
       skip: (pageInt - 1) * limitInt,
       take: limitInt,
