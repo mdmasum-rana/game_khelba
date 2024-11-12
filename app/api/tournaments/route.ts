@@ -143,7 +143,12 @@ export async function GET(request: NextRequest) {
         },
         include: {
           winnersPrize: true,
-          game : true,
+          game: true,
+          teams: {
+            include: {
+              players: true,
+            },
+          },
         },
       });
 
@@ -178,7 +183,12 @@ export async function GET(request: NextRequest) {
       },
       include: {
         winnersPrize: true,
-        game : true,
+        game: true,
+        teams: {
+          include: {
+            players: true,
+          },
+        },
       },
     });
 
