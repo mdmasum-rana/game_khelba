@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
           id: id,
         },
         include: {
-          referred: true,
+          referredBy: true,
         },
       });
 
@@ -76,16 +76,16 @@ export async function GET(req: NextRequest) {
 
     const referralsCount = await prisma.referral.count({
       where: {
-        statisticsId: user.statisticsId,
+        referrerId: user.statisticsId,
       },
     });
 
     const referrals = await prisma.referral.findMany({
       where: {
-        statisticsId: user.statisticsId,
+        referrerId: user.statisticsId,
       },
       include: {
-        referred: true,
+        referredBy: true,
       },
       skip: (pageInt - 1) * limitInt,
       take: limitInt,
