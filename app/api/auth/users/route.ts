@@ -100,6 +100,11 @@ export async function GET(request: NextRequest) {
       where: {
         id: userId,
       },
+      include: {
+        referredBy: {
+          take: 1,
+        }
+      }
     });
 
     if (!user) {
