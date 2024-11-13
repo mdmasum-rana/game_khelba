@@ -45,11 +45,10 @@ model User {
     accounts           Account[]
     statistics         Statistics?   @relation(fields: [statisticsId], references: [id])
     createdTournaments Tournaments[]
-    referredById       String?       @db.ObjectId
     players            Players[]
     statisticsId       String?       @db.ObjectId
     otp                OTP[]
-    Referral           Referral[]
+    referredBy         Referral[]
 }
 
 model OTP {

@@ -103,7 +103,7 @@ export async function POST(req: Request) {
           referrerId: referredByUser.statisticsId,
           code: referalCode,
           isCompleted: false,
-          referredById: user.statisticsId,
+          referredById: user.id,
         },
       });
 
@@ -116,6 +116,19 @@ export async function POST(req: Request) {
           { status: 500 }
         );
       }
+
+      await prisma.user.update({
+        where: {
+          id: user.id,
+        },
+        data: {
+          referredBy: {
+            connect: {
+              id: createReferral.id,
+            },
+          },
+        },
+      });
     }
 
     const token = jwt.sign(
