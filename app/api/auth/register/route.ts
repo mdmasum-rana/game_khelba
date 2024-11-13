@@ -100,18 +100,9 @@ export async function POST(req: Request) {
     if (referredByUser) {
       const createReferral = await prisma.referral.create({
         data: {
+          statisticsId: referredByUser.statisticsId,
           code: referalCode,
           isCompleted: false,
-          referredBy: {
-            connect: {
-              id: referredByUser.id,
-            },
-          },
-          referred: {
-            connect: {
-              id: user.id,
-            },
-          },
         },
       });
 
@@ -124,6 +115,14 @@ export async function POST(req: Request) {
           { status: 500 }
         );
       }
+      await prisma.user.update({
+        where: {
+          id: user.id,
+        },
+        data: {
+          referredById: createReferral.id,
+        },
+      });
     }
 
     const token = jwt.sign(
