@@ -25,23 +25,28 @@ const CreateTournament = () => {
     gameId: "",
   });
 
-  const [game, setGame] = useState([{
-    id: "",
-    name: "",
-    image: "",
-    description: "",
-  }]);
+  const [game, setGame] = useState([
+    {
+      id: "",
+      name: "",
+      image: "",
+      description: "",
+    },
+  ]);
 
   const fetchGames = async () => {
     const response = await fetch("/api/games", {
       method: "GET",
+      headers: {
+        "x-api-key": "qwer",
+      },
     });
     const data = await response.json();
     console.log(data);
     setGame(data.data);
   };
 
-  useEffect( () => {
+  useEffect(() => {
     fetchGames();
   }, []);
 
@@ -56,9 +61,14 @@ const CreateTournament = () => {
     >
   ) => {
     const { name, value } = e.target;
-  
+
     // Convert numeric fields to numbers
-    const isNumericField = ["prizePool", "perKill", "entryFee", "maxPlayers"].includes(name);
+    const isNumericField = [
+      "prizePool",
+      "perKill",
+      "entryFee",
+      "maxPlayers",
+    ].includes(name);
     setForm({
       ...form,
       [name]: isNumericField ? parseInt(value) : value,
@@ -66,7 +76,7 @@ const CreateTournament = () => {
     console.log(form);
   };
 
-  const handleWinnerPriceChange = (index: number, value : string) => {
+  const handleWinnerPriceChange = (index: number, value: string) => {
     const newWinnerPrices = [...form.winnerPrices];
     newWinnerPrices[index].amount = parseInt(value);
     setForm({ ...form, winnerPrices: newWinnerPrices });
@@ -306,11 +316,10 @@ const CreateTournament = () => {
             value={form.platform}
             onChange={handleChange}
             className="border p-2 w-full"
-          
-            >
-              <option value="PC">PC</option>
-              <option value='MOBILE'>MOBILE</option>
-            </select>
+          >
+            <option value="PC">PC</option>
+            <option value="MOBILE">MOBILE</option>
+          </select>
         </div>
 
         {/* Version */}
@@ -326,7 +335,7 @@ const CreateTournament = () => {
             className="border p-2 w-full"
           >
             <option value="TPP">TPP</option>
-            <option value='FPP'>FPP</option>
+            <option value="FPP">FPP</option>
           </select>
         </div>
 
