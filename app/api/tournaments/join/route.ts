@@ -55,7 +55,10 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: { statistics: { include: { tournaments: true } } },
+      include: {
+        statistics: { include: { tournaments: true } },
+        referredBy: true,
+      },
     });
 
     if (!user) {
@@ -94,17 +97,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const isAnotherTournamentJoined = user.statistics?.tournaments.some(
-      (t) => t.status === "ONGOING"
-    );
-
-    if (isAnotherTournamentJoined) {
-      return NextResponse.json({
-        success: false,
-        message: "You already joined another tournament",
-      });
-    }
-
     const isJoined = user.statistics?.tournaments
       .flat()
       .some((t) => t.id === tournamentId);
@@ -113,6 +105,17 @@ export async function POST(request: Request) {
       return NextResponse.json({
         success: false,
         message: "Already joined the tournament",
+      });
+    }
+
+    const isAnotherTournamentJoined = user.statistics?.tournaments.some(
+      (t) => t.status === "ONGOING"
+    );
+
+    if (isAnotherTournamentJoined) {
+      return NextResponse.json({
+        success: false,
+        message: "You already joined another tournament",
       });
     }
 
@@ -130,7 +133,7 @@ export async function POST(request: Request) {
       });
     }
 
-    await prisma.players.create({
+    const player = await prisma.players.create({
       data: {
         position: assignedTeam.players.length + 1,
         teamId: assignedTeam.id,
@@ -139,6 +142,13 @@ export async function POST(request: Request) {
         playerId: user.id,
       },
     });
+
+    if (!player) {
+      return NextResponse.json({
+        success: false,
+        message: "Something went wrong",
+      });
+    }
 
     if (user.statistics) {
       await prisma.statistics.update({
@@ -180,6 +190,38 @@ export async function POST(request: Request) {
     });
 
     if (!balance) {
+      await prisma.players.delete({
+        where: {
+          id: player.id,
+        },
+      });
+
+      const tournament = await prisma.tournaments.findMany({
+        where: { statisticsId: user.statistics?.id },
+      });
+
+      const isFirstTournament = tournament?.length === 1;
+
+      if (isFirstTournament) {
+        const referredUser = await prisma.user.findUnique({
+          where: { id: user.referredBy[0]?.referrerId! },
+        });
+
+        if (referredUser) {
+          await prisma.user.update({
+            where: { id: referredUser.id },
+            data: {
+              balance: {
+                increment: 10,
+              },
+              turnover: {
+                increment: 10,
+              },
+            },
+          });
+        }
+      }
+
       return NextResponse.json({
         success: false,
         message: "Something went wrong",
