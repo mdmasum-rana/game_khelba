@@ -196,36 +196,37 @@ export async function POST(request: Request) {
         },
       });
 
-      const tournament = await prisma.tournaments.findMany({
-        where: { statisticsId: user.statistics?.id },
-      });
-
-      const isFirstTournament = tournament?.length === 1;
-
-      if (isFirstTournament) {
-        const referredUser = await prisma.user.findUnique({
-          where: { id: user.referredBy[0]?.referrerId! },
-        });
-
-        if (referredUser) {
-          await prisma.user.update({
-            where: { id: referredUser.id },
-            data: {
-              balance: {
-                increment: 10,
-              },
-              turnover: {
-                increment: 10,
-              },
-            },
-          });
-        }
-      }
 
       return NextResponse.json({
         success: false,
         message: "Something went wrong",
       });
+    }
+
+    const joinedTournaments = await prisma.tournaments.findMany({
+      where: { statisticsId: user.statistics?.id },
+    });
+
+    const isFirstTournament = joinedTournaments.length === 1;
+
+    if (isFirstTournament) {
+      const referredUser = await prisma.user.findUnique({
+        where: { id: user.referredBy[0]?.referrerId! },
+      });
+
+      if (referredUser) {
+        await prisma.user.update({
+          where: { id: referredUser.id },
+          data: {
+            balance: {
+              increment: 10,
+            },
+            turnover: {
+              increment: 10,
+            },
+          },
+        });
+      }
     }
 
     return NextResponse.json(
